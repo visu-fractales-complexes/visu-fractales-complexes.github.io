@@ -1,12 +1,2736 @@
 <!DOCTYPE html>
 <html lang="fr">
+<!-- Permet de définir le type de document et la langue utilisée -->
+
 <head>
+    <!-- Le head contient des informations sur la page, telles que le charset (la façon dont les caractères sont encodés), le titre, les liens vers les fichiers CSS et JavaScript, et les styles. -->
     <meta charset="UTF-8">
-    <title>Visu Fractales Complexes</title>
+    <!-- Permet de dire au navigateur d'utiliser le charset UTF-8 pour l'encodage des caractères, ce qui est important pour afficher correctement les caractères spéciaux et les accents en français. -->
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Permet de rendre le site "responsive" (terme anglais) , c'est-à-dire qu'il s'adapte à la taille de l'écran de l'utilisateur, que ce soit sur un ordinateur, une tablette ou un smartphone. -->
+
+    <title>Visualisation de fractales complexes</title>
+    <!-- Définit le titre de la page qui s'affiche dans l'onglet du navigateur. -->
+
+    <link rel="stylesheet" href="https://pyscript.net/releases/2024.1.1/core.css">
+    <script type="module" src="https://pyscript.net/releases/2024.1.1/core.js"></script>
+    <!-- Ces lignes incluent les fichiers CSS et JavaScript nécessaires pour utiliser PyScript, qui permet d'exécuter du code Python directement dans le navigateur. -->
+
+    <style>
+        body {
+            font-family: sans-serif;
+            background: hsl(210, 100%, 94%);
+            color: rgb(49, 44, 44);
+            overflow-x: hidden;
+            text-align: center;
+        }
+
+        /* Permet de définir le style de la page, notamment la police, l'alignement du texte, la couleur de fond et la couleur du texte.*/
+        details summary {
+            text-align: left;
+            display: block;
+            cursor: pointer;
+        }
+
+        /* Permet de définir le style des éléments <details> et <summary>, qui sont utilisés pour créer des sections déroulantes sur la page. */
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Permet de supprimer les marges et le padding par défaut du navigateur pour le corps de la page. */
+        .images-row {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        /* Permet de définir le style de la ligne d'images, notamment l'affichage en flexbox, l'espacement entre les images et la marge supérieure. */
+        .images-row img {
+            width: 225px;
+            height: auto;
+            border-radius: 5px;
+        }
+
+        /* Permet de définir le style des images dans la ligne d'images, notamment la largeur, la hauteur automatique et les bordures arrondies. */
+        main,
+        #main,
+        .main {
+            margin-left: 240px;
+            margin-right: 240px;
+            padding-top: 40px;
+        }
+
+        /* Permet de définir le style de la section principale de la page, notamment les marges latérales et le padding supérieur. */
+        .hero {
+            position: relative;
+            height: 100vh;
+            width: 100%;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Permet de définir le style de la section d'en-tête, notamment la position relative, la hauteur de la fenêtre, l'affichage en flexbox et l'alignement centré. */
+        .hero-img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            min-width: 100%;
+            min-height: 100%;
+            max-width: 150%;
+            max-height: 150%;
+            object-fit: cover;
+        }
+
+        /* Permet de définir le style de l'image d'en-tête, notamment la position absolue, le centrage, la taille minimale et maximale, et l'ajustement de l'image pour couvrir toute la zone. */
+        .hero h1 {
+            position: relative;
+            color: white;
+            font-size: 3em;
+            text-shadow: 0 0 15px black;
+            z-index: 2;
+            margin: 0;
+        }
+
+        /* Permet de définir le style du titre dans la section d'en-tête, notamment la position relative, la couleur, la taille de la police, l'ombre portée et l'index z pour le superposer à l'image. */
+        .menu-fractales {
+            margin-left: 240px;
+            margin-right: 240px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 8px;
+            padding: 10px 15px;
+            font-size: 1.2em;
+            cursor: pointer;
+        }
+
+        /* Permet de définir le style du menu des fractales, notamment les marges latérales, la couleur de fond, les bordures arrondies, le padding, la taille de la police et le curseur. */
+        .menu-fractales summary {
+            font-weight: bold;
+            font-size: 1.3em;
+            list-style: none;
+        }
+
+        /* Permet de définir le style du résumé du menu des fractales, notamment la graisse de la police, la taille de la police et la suppression des puces de liste. */
+        .menu-fractales summary::-webkit-details-marker {
+            display: none;
+        }
+
+        /* Permet de supprimer le marqueur par défaut des éléments <summary> dans les navigateurs basés sur WebKit (comme Chrome et Safari). */
+        .menu-fractales summary::after {
+            content: "▼";
+            float: right;
+            transition: transform 0.2s;
+        }
+
+        /* Permet d'ajouter une flèche vers le bas à la fin du résumé du menu des fractales, qui indique que le menu peut être déroulé. */
+        .menu-fractales[open] summary::after {
+            transform: rotate(180deg);
+        }
+
+        /* Permet de faire pivoter la flèche vers le haut lorsque le menu des fractales est ouvert. */
+        .menu-fractales ul {
+            margin-top: 10px;
+            padding-left: 20px;
+        }
+
+        /* Permet de définir le style de la liste à puces dans le menu des fractales, notamment la marge supérieure et le padding gauche. */
+        .menu-icon {
+            margin-left: 240px;
+            margin-right: 240px;
+            margin-top: 20px;
+            padding-left: 0;
+        }
+
+        /* Permet de définir le style de l'icône du menu, notamment les marges latérales et supérieures et le padding gauche. */
+        .menu-icon summary {
+            cursor: pointer;
+            font-size: 1.2em;
+            width: fit-content;
+            text-align: left;
+            margin: 0 0 8px 0;
+        }
+
+        /* Permet de définir le style du résumé de l'icône du menu, notamment le curseur, la taille de la police, la largeur, l'alignement du texte et les marges. */
+        .menu-icon summary::-webkit-details-marker {
+            display: none;
+        }
+
+        /* Permet de supprimer le marqueur par défaut des éléments <summary> dans les navigateurs basés sur WebKit (comme Chrome et Safari). */
+        .icon {
+            font-size: 1.2em;
+        }
+
+        /* Permet de définir le style de l'icône, notamment la taille de la police. */
+        .menu-list {
+            list-style: none;
+            padding-left: 0;
+            margin-top: 10px;
+            font-size: 1.2em;
+            text-align: center;
+        }
+
+        /* Permet de définir le style de la liste du menu, notamment la suppression des puces, le padding gauche, la marge supérieure, la taille de la police et l'alignement du texte. */
+        .menu-list li {
+            margin-bottom: 8px;
+        }
+
+        /* Permet de définir le style des éléments de la liste du menu, notamment la marge inférieure. */
+        .menu-icon>details {
+            width: 100%;
+            max-width: 1000px;
+            margin: 16px auto 0 auto;
+            padding: 0;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        /* Permet de définir le style des éléments <details> dans l'icône du menu, notamment la largeur, la marge, le padding, le box-sizing et l'affichage en flexbox. */
+        .menu-icon>details>summary {
+            align-self: flex-start;
+        }
+
+        /* Permet de définir le style du résumé des éléments <details> dans l'icône du menu, notamment l'alignement. */
+        .menu-icon>details>p.content-text,
+        /* Permet de définir le style des paragraphes de texte dans les éléments <details> de l'icône du menu, notamment la largeur maximale, la marge, l'alignement du texte et l'interligne. */
+        .menu-icon>details>table {
+            max-width: 860px;
+            margin: 20px auto;
+            text-align: justify;
+            line-height: 1.7;
+        }
+
+        /* Permet de définir le style des tableaux dans les éléments <details> de l'icône du menu, notamment la largeur maximale, la marge, l'alignement du texte et l'interligne. */
+        .menu-icon>details>p.content-text {
+            max-width: 860px;
+            margin: 20px auto;
+            text-align: justify;
+            line-height: 1.7;
+        }
+
+        /* Permet de définir le style des paragraphes de texte dans les éléments <details> de l'icône du menu, notamment la largeur maximale, la marge, l'alignement du texte et l'interligne. */
+        .menu-icon>details>table {
+            display: table;
+        }
+
+        /* Permet de définir le style des tableaux dans les éléments <details> de l'icône du menu, notamment l'affichage en tant que tableau. */
+        .sub-section {
+            margin-top: 10px;
+        }
+
+        /* Permet de définir le style des sous-sections dans l'icône du menu, notamment la marge supérieure. */
+        #lightbox-container,
+        .lightbox-container,
+        #lightbox-wrapper,
+        .lightbox-wrapper {
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Permet de définir le style des conteneurs de la vue agrandie, notamment la marge et le padding. */
+        #canvas-container {
+            position: relative;
+            display: block;
+            margin: 0 auto;
+            width: 500px;
+        }
+
+        /* Permet de définir le style du conteneur du canvas, notamment la position relative, l'affichage en bloc, la marge automatique et la largeur. */
+        #selection-circle {
+            position: absolute;
+            border: 2px solid black;
+            border-radius: 50%;
+            outline: 2px solid white;
+            pointer-events: none;
+            display: none;
+            box-sizing: border-box;
+        }
+
+        /* Permet de définir le style du cercle de sélection, notamment la position absolue, les bordures, le rayon de bordure, l'outline, la désactivation des événements de pointeur, l'affichage et le box-sizing. */
+        canvas {
+            border: 1px solid #000000;
+            height: 500px;
+            width: 500px;
+            margin-top: 20px;
+            display: block;
+        }
+
+        /* Permet de définir le style du canvas, notamment les bordures, la hauteur, la largeur, la marge supérieure et l'affichage en bloc. */
+        #zoom-controls {
+            margin: 10px auto 30px auto;
+            width: 320px;
+            text-align: center;
+        }
+
+        /* Permet de définir le style des commandes de zoom, notamment la marge, la largeur et l'alignement du texte. */
+        #zoom-controls button {
+            margin: 5px 8px;
+        }
+
+        /* Définit le style du canvas et des commandes de zoom centrées sous le canevas. */
+        .controls {
+            margin: 20px;
+            padding: 10px;
+            background: #adced5;
+            border-radius: 8px;
+            display: inline-block;
+        }
+
+        /* Définit le style de la section des contrôles, notamment la marge, le padding (rembourage), la couleur de fond, les bordures arrondies et l'affichage en ligne. */
+        #library {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        /* Définit le style de la bibliothèque de fractales, notamment l'affichage en flexbox qui permet d'organiser facilement les éléments, le retour à la ligne automatique, l'espacement entre les éléments, l'alignement centré et la marge supérieure. */
+        .fractal-card {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            width: 200px;
+        }
+
+        /* Définit le style de chaque carte de fractale (l'image qui représente la fractale dans la bibliothèque), notamment la couleur de fond, le padding, les bordures arrondies et l'alignement du texte. */
+        .fractal-card .card-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        /* Définit le style des actions de chaque carte de fractale, notamment l'affichage en flexbox, la direction des éléments en colonne, l'espacement entre les éléments et la marge supérieure. */
+        .fractal-card .card-actions button {
+            cursor: pointer;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: #0f172a;
+            padding: 8px 10px;
+            font-size: 0.85em;
+        }
+
+        /* Définit le style des boutons d'action de chaque carte de fractale, notamment le curseur, les bordures arrondies, la couleur de fond, la couleur du texte, le padding et la taille de la police. */
+        .fractal-card .card-actions button:hover {
+            background: #e2e8f0;
+        }
+
+        /* Définit le style des boutons d'action de chaque carte de fractale lorsqu'ils sont survolés par la souris, notamment la couleur de fond. */
+        .fractal-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        /* Définit le style de l'image de chaque carte de fractale, notamment la largeur, la hauteur, l'ajustement de l'image pour couvrir toute la zone, les bordures arrondies et le curseur qui indique que l'image peut être agrandie.*/
+        .fractal-card p {
+            font-size: 0.85em;
+            color: #ccc;
+            margin: 8px 0;
+            line-height: 1.2em;
+        }
+
+        /* Définit le style du paragraphe de chaque carte de fractale, notamment la taille de la police, la couleur, les marges et l'interligne. */
+        .content-text {
+            max-width: 860px;
+            margin: 20px auto;
+            text-align: justify;
+            line-height: 1.7;
+        }
+
+        /* Définit le style du texte de contenu, notamment l'alignement justifié, la largeur maximale et les marges. */
+        .content-section {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 20px;
+            text-align: justify;
+            display: none;
+            line-height: 1.6;
+        }
+
+        /* Définit le style de la section de contenu, notamment l'alignement justifié, la largeur maximale, les marges, le padding et l'interligne. */
+        .content-wrapper {
+            max-width: 860px;
+            margin: 20px auto;
+        }
+
+        /* Définit le style de l'enveloppe de contenu, notamment la largeur maximale et les marges. */
+        .color-controls {
+            margin-top: 15px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: 10px;
+            display: inline-block;
+            min-width: 320px;
+            text-align: left;
+        }
+
+        /* Définit le style des contrôles de couleur, notamment la marge supérieure, le padding, la couleur de fond, les bordures arrondies, l'affichage en ligne et la largeur minimale. */
+        .special-numbers-panel {
+            margin-top: 8px;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            display: inline-block;
+            min-width: 240px;
+        }
+
+        /* Définit le style du panneau des nombres spéciaux, notamment la marge supérieure, le padding, la couleur de fond, les bordures, les bordures arrondies, l'affichage en ligne et la largeur minimale. */
+        .special-numbers-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 6px;
+        }
+
+        /* Définit le style de la grille des nombres spéciaux, notamment l'affichage en grille, le nombre de colonnes et l'espacement entre les éléments. */
+        .special-number-btn {
+            padding: 6px 8px;
+            border: 1px solid #94a3b8;
+            border-radius: 6px;
+            background: #f8fafc;
+            cursor: pointer;
+            font-size: 0.95em;
+        }
+
+        /* Définit le style des boutons des nombres spéciaux, notamment le padding, les bordures, les bordures arrondies, la couleur de fond, le curseur et la taille de la police. */
+        .special-number-btn:hover {
+            background: #e2e8f0;
+        }
+
+        /* Définit le style des boutons des nombres spéciaux lorsqu'ils sont survolés par la souris, notamment la couleur de fond. */
+        .preset-checkbox {
+            margin-left: 6px;
+            accent-color: #0f766e;
+            cursor: pointer;
+            transform: scale(1.05);
+        }
+
+        /* Définit le style des cases à cocher des valeurs connues, notamment la marge gauche, la couleur d'accentuation, le curseur et l'échelle. */
+        .mode-selector {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin: 10px 0;
+        }
+
+        /* Définit le style du sélecteur de mode, notamment l'affichage en flexbox, l'alignement centré, l'espacement entre les éléments et les marges. */
+        .mode-choice {
+            width: 54px;
+            height: 54px;
+            border: 2px solid #4b5563;
+            border-radius: 50%;
+            background: white;
+            cursor: pointer;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        /* Définit le style des choix de mode, notamment la largeur, la hauteur, les bordures, les bordures arrondies, la couleur de fond, le curseur, le padding, l'affichage en flexbox et les transitions. */
+        .mode-choice.active {
+            border-color: #0f766e;
+            box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.2);
+            transform: translateY(-1px);
+        }
+
+        /* Définit le style des choix de mode lorsqu'ils sont actifs, notamment la couleur des bordures, l'ombre portée et la transformation. */
+        .mode-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: block;
+        }
+
+        /* Définit le style des icônes de mode, notamment la largeur, la hauteur, les bordures arrondies et l'affichage en bloc. */
+        .mode-icon.uniform-icon {
+            background: linear-gradient(90deg, var(--bg-color) 50%, var(--fractal-color) 50%);
+            border: 1px solid #444;
+        }
+
+        /* Définit le style des icônes de mode uniformes, notamment le dégradé linéaire et la couleur des bordures. */
+        .mode-icon.gradient-icon {
+            background: conic-gradient(from 45deg, #1d4ed8, #06b6d4, #fbbf24, #f43f5e, #1d4ed8);
+            border: 1px solid #444;
+        }
+
+        /* Définit le style des icônes de mode dégradées, notamment le dégradé conique et la couleur des bordures. */
+        .color-pickers {
+            display: flex;
+            justify-content: flex-start;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+            align-items: center;
+        }
+
+        /* Définit le style des sélecteurs de couleur, notamment l'affichage en flexbox, l'alignement, l'espacement entre les éléments, le retour à la ligne automatique et la marge supérieure. */
+        .color-picker-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Définit le style des lignes de sélecteurs de couleur, notamment l'affichage en flexbox, l'alignement et l'espacement entre les éléments. */
+        .color-pickers label {
+            font-size: 0.9em;
+        }
+
+        /* Définit le style des étiquettes des sélecteurs de couleur, notamment la taille de la police. */
+        .color-picker-btn,
+        .midpoint-picker-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 34px;
+            border: 1px solid #64748b;
+            border-radius: 6px;
+            background: white;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        /* Définit le style des boutons des sélecteurs de couleur et des points médians, notamment l'affichage en flexbox, l'alignement, la largeur, la hauteur, les bordures, les bordures arrondies, la couleur de fond, le curseur et le padding. */
+        .color-picker-btn .swatch,
+        .midpoint-picker-btn .swatch {
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            border: 1px solid #334155;
+        }
+
+        /* Définit le style des échantillons de couleur dans les boutons des sélecteurs de couleur et des points médians, notamment la largeur, la hauteur, les bordures arrondies et la couleur des bordures. */
+        .optional-midpoint {
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+            font-size: 0.9em;
+            flex-wrap: wrap;
+            width: 100%;
+        }
+
+        /* Définit le style de l'option du point médian, notamment l'affichage en flexbox, l'alignement, l'espacement entre les éléments, la marge supérieure, la taille de la police, le retour à la ligne automatique et la largeur. */
+        .gradient-legend {
+            margin-top: 12px;
+        }
+
+        /* Définit le style de la légende du dégradé, notamment la marge supérieure. */
+        details.menu-icon {
+            max-width: 900px;
+            margin: 20px auto;
+            text-align: left;
+        }
+
+        /* Définit le style des détails de l'icône du menu, notamment la largeur maximale, la marge et l'alignement du texte. */
+        summary {
+            cursor: pointer;
+            font-size: 1.5em;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        /* Définit le style des résumés, notamment le curseur, la taille de la police, la graisse de la police, l'affichage en flexbox, l'alignement et l'espacement entre les éléments. */
+        summary::-webkit-details-marker {
+            display: none;
+        }
+
+        /* Permet de supprimer le marqueur par défaut des éléments <summary> dans les navigateurs basés sur WebKit (comme Chrome et Safari). */
+        details[open] summary {
+            margin-bottom: 12px;
+        }
+
+        /* Permet de définir le style des résumés lorsque les détails sont ouverts, notamment la marge inférieure. */
+        details p {
+            margin: 0 0 12px 0;
+        }
+
+        /* Permet de définir le style des paragraphes dans les détails, notamment la marge. */
+        .gradient-bar {
+            display: flex;
+            height: 18px;
+            border-radius: 999px;
+            overflow: hidden;
+            border: 1px solid #475569;
+        }
+
+        /* Définit le style de la barre de dégradé, notamment l'affichage en flexbox, la hauteur, les bordures arrondies, le débordement et la couleur des bordures. */
+        .gradient-step {
+            flex: 1;
+        }
+
+        /* Définit le style des étapes du dégradé, notamment la flexibilité pour occuper l'espace disponible. */
+        .legend-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75em;
+            margin-top: 4px;
+            color: #334155;
+        }
+
+        /* Définit le style des étiquettes de la légende, notamment l'affichage en flexbox, l'espacement entre les éléments, la taille de la police, la marge supérieure et la couleur. */
+        #lightbox {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: flex-start;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            margin: 0;
+            box-sizing: border-box;
+        }
+
+        /* Définit le style de la vue agrandie, notamment l'affichage en flexbox, la direction des éléments, l'alignement, la position fixe, les dimensions et le box-sizing. */
+        .lightbox-content {
+            padding: 0;
+            margin: 0;
+        }
+
+        /* Définit le style du contenu de la vue agrandie, notamment le padding et la marge. */
+        #lightbox-image-wrapper {
+            position: relative;
+            overflow: hidden;
+            width: 500px;
+            height: 500px;
+            margin: 0;
+            padding: 0;
+            background: var(--lightbox-image-bg);
+            border-radius: var(--lightbox-image-radius);
+            box-shadow: var(--lightbox-image-shadow);
+        }
+
+        /* Définit le style de l'enveloppe de l'image dans la vue agrandie, notamment la position relative, le débordement, les dimensions, le padding, la couleur de fond, les bordures arrondies et l'ombre portée. */
+        #lightbox-img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 500px;
+            height: 500px;
+            object-fit: contain;
+            transform-origin: var(--zoom-origin-x) var(--zoom-origin-y);
+            transition: transform 0.12s ease;
+            ;
+            margin: 0;
+            padding: 0;
+            mix-blend-mode: var(--lightbox-image-blend);
+            cursor: zoom-in;
+        }
+
+        /* Définit le style de l'image dans la vue agrandie, notamment la position absolue, les dimensions, l'ajustement de l'image, l'origine de la transformation, la transition, le padding, le mode de fusion et le curseur. */
+        .lightbox-zoom-reset {
+            align-self: center;
+            padding: 0;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: rgba(255, 255, 255, 0.12);
+            color: white;
+            cursor: pointer;
+            display: none;
+        }
+
+        /* Définit le style du bouton de réinitialisation du zoom dans la vue agrandie, notamment l'alignement, le padding, les bordures, la couleur de fond, la couleur du texte, le curseur et l'affichage. */
+        .lightbox-zoom-reset.visible {
+            display: inline-block;
+        }
+
+        /* Définit le style du bouton de réinitialisation du zoom lorsqu'il est visible, notamment l'affichage en ligne. */
+        .lightbox-zoom-lens {
+            position: absolute;
+            width: 140px;
+            height: 140px;
+            border: 2px solid rgba(255, 255, 255, 0.9);
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 50%;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            mix-blend-mode: screen;
+            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.45);
+            display: none;
+        }
+
+        /* Définit le style de la lentille de zoom dans la vue agrandie, notamment la position absolue, les dimensions, les bordures, la couleur de fond, les bordures arrondies, la désactivation des événements de pointeur, la transformation, le mode de fusion et l'affichage. */
+        .lightbox-image-wrapper.zoom-active .lightbox-zoom-lens {
+            display: block;
+        }
+
+        /* Définit le style de la lentille de zoom lorsqu'elle est active, notamment l'affichage. */
+        .lightbox-caption {
+            background: rgba(255, 255, 255, 0.95);
+            color: #0f172a;
+            padding: 0;
+            border-radius: 8px;
+            width: 100%;
+            box-sizing: border-box;
+            font-family: sans-serif;
+            text-align: left;
+        }
+
+        /* Définit le style de la légende dans la vue agrandie, notamment la couleur de fond, la couleur du texte, le padding, les bordures arrondies, la largeur, le box-sizing, la police et l'alignement du texte. */
+        .lightbox-caption-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        /* Définit le style de la grille de la légende dans la vue agrandie, notamment l'affichage en grille, le nombre de colonnes et l'espacement entre les éléments. */
+        .lightbox-caption-grid p {
+            margin: 4px 0;
+            font-size: 0.9em;
+        }
+
+        /* Définit le style des paragraphes dans la grille de la légende, notamment la marge et la taille de la police. */
+        .lightbox-gradient {
+            margin-top: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        /* Définit le style du dégradé dans la vue agrandie, notamment la marge supérieure, l'affichage en flexbox, la direction des éléments et l'espacement entre les éléments. */
+        .lightbox-gradient-bar {
+            display: flex;
+            height: 18px;
+            border-radius: 999px;
+            overflow: hidden;
+            border: 1px solid #475569;
+        }
+
+        /* Définit le style de la barre de dégradé dans la vue agrandie, notamment l'affichage en flexbox, la hauteur, les bordures arrondies, le débordement et la couleur des bordures. */
+        .lightbox-gradient-step {
+            flex: 1;
+            border-right: 1px solid rgba(255, 255, 255, 0.35);
+        }
+
+        /* Définit le style des étapes du dégradé dans la vue agrandie, notamment la flexibilité pour occuper l'espace disponible et la couleur de la bordure droite. */
+        .lightbox-gradient-step:last-child {
+            border-right: none;
+        }
+
+        /* Définit le style de la dernière étape du dégradé dans la vue agrandie, notamment la suppression de la bordure droite. */
+        .lightbox-gradient-labels {
+            display: grid;
+            grid-template-columns: repeat(11, minmax(0, 1fr));
+            font-size: 0.72em;
+            color: #334155;
+            gap: 2px;
+        }
+
+        /* Définit le style des étiquettes du dégradé dans la vue agrandie, notamment l'affichage en grille, le nombre de colonnes, la taille de la police, la couleur et l'espacement entre les éléments. */
+        .lightbox-gradient-labels span {
+            text-align: center;
+        }
+
+        /* Définit le style des étiquettes du dégradé dans la vue agrandie, notamment l'alignement du texte. */
+        #lightbox-controls {
+            position: relative;
+            margin-top: 8px;
+            align-self: center;
+            z-index: 9999;
+            display: flex;
+            gap: 0;
+            background: transparent;
+            padding: 0;
+            border-radius: 0;
+            box-shadow: none;
+        }
+
+        /* Définit le style des contrôles dans la vue agrandie, notamment la position relative, la marge supérieure, l'alignement, l'index z, l'affichage en flexbox, l'espacement entre les éléments, la couleur de fond, le padding, les bordures arrondies et l'ombre portée. */
+        #lightbox-controls button {
+            cursor: pointer;
+            pointer-events: auto;
+            padding: 0;
+            margin: 0;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: rgba(255, 255, 255, 0.12);
+            color: white;
+            border-radius: 0;
+        }
+
+        /* Définit le style des boutons dans les contrôles de la vue agrandie, notamment le curseur, la désactivation des événements de pointeur, le padding, les marges, les bordures, la couleur de fond, la couleur du texte et les bordures arrondies. */
+        #lightbox-controls button:first-child {
+            border-right: none;
+        }
+
+        /* Définit le style du premier bouton dans les contrôles de la vue agrandie, notamment la suppression de la bordure droite. */
+        #lightbox-controls button:last-child {
+            border-left: none;
+        }
+
+        /* Ces règles donnent une présentation commune aux tableaux du site. */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: Arial, sans-serif;
+            background: #ffffff;
+            border: 1px solid #ddd;
+        }
+
+        /* Définit le style des tableaux, notamment la largeur, la fusion des bordures, la police, la couleur de fond et la couleur des bordures. */
+        thead {
+            background: #f5f5f5;
+        }
+
+        /* Définit le style de l'en-tête des tableaux, notamment la couleur de fond. */
+        th {
+            padding: 12px;
+            text-align: center;
+            font-weight: bold;
+            border-bottom: 2px solid #ccc;
+        }
+
+        /* Définit le style des cellules d'en-tête des tableaux, notamment le padding, l'alignement du texte, la graisse de la police et la couleur des bordures. */
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            text-align: center;
+        }
+
+        /* Définit le style des cellules de données des tableaux, notamment le padding, la couleur des bordures et l'alignement du texte. */
+        tr:hover {
+            background: #fafafa;
+        }
+
+        /* Définit le style des lignes de tableaux lorsqu'elles sont survolées par la souris, notamment la couleur de fond. */
+    </style>
 </head>
-<body style="font-family: Arial; text-align: center; margin-top: 100px;">
-    <h1>🚧 Site en cours de construction 🚧</h1>
-    <p>Le site sera bientôt disponible.</p>
-    <p>Merci de votre patience.</p>
+<!-- ferme la balise head -->
+
+<body>
+    <!-- Le corps de la page contient tout le contenu visible par l'utilisateur, y compris les textes, les formulaires, les boutons, le canvas pour où la fractale est générée, et la bibliothèque de fractales sauvegardées. -->
+    <section class="hero"> <img src="images/img_fra_16.png" alt="" class="hero-img">
+        <h1>Visualisation de fractales complexes</h1>
+    </section>
+    <details class="menu-icon">
+        <summary><span class="icon">☰</span></summary>
+
+        <!-- SECTION 1 : Visualiser votre propre itération complexe -->
+        <details class="sub-section">
+            <summary>Visualiser votre propre itération complexe</summary>
+            <div class="content-wrapper">
+                <p class="content-text">
+                    Un nombre complexe s'écrit sous la forme z = a + bi, où a est la partie réelle et b est la partie
+                    imaginaire.
+                    Pour qu'un nombre soit complexe, il doit être muni de i (désigne la partie imaginaire). Par exemple
+                    le nombre 3i est un nombre complexe (tout nombre réel est un nombre complexe sans partie
+                    imaginaire). Une particularité de i est que quand il est au carré, il donne -1 (i<sup>2</sup> = -1).
+                    Les exemples les plus connus d'itérations complexes sont les ensembles de Julia et les ensembles de
+                    Mandelbrot. L'ensemble de Julia est défini par une fonction du type z<sub>n+1</sub> =
+                    z<sub>n</sub><sup>2</sup> + c,
+                    où z est un nombre complexe et c est une constante complexe. L'ensemble de Mandelbrot est la carte
+                    de tous les ensembles de Julia possibles.
+                    Entrez les paramètres suivants pour visualiser votre propre itération complexe. Tels que la valeur
+                    réelle et imaginaire de C, la valeur de l'exposant k et le nombre d'itérations (le nombre de fois où
+                    l'équation est répétée).
+                    Votre équation sera donc du type z<sub>n+1</sub> = z<sub>n</sub><sup>k</sup> + c. Selon les valeurs
+                    choisies, vous obtiendrez des fractales bien différentes et certaines seront plus belles que
+                    d'autres.
+                    Pour commencer, je vous conseille d'aller regarder les valeurs conseillées afin que vous puissiez
+                    visualiser des fractales spectaculaires. Ensuite, vous pourrez expérimenter avec différentes valeurs
+                    pour créer vos propres œuvres de fractales !</p>
+
+                </p>
+            </div>
+        </details>
+
+        <!-- SECTION 2 : Valeurs conseillées -->
+        <details class="sub-section">
+            <summary>Valeurs conseillées</summary>
+            <div class="content-wrapper">
+                <p class="content-text">
+                    La constante C est le paramètre qui détermine la forme de la fractale avec k. Si vous choisissez k =
+                    2, vous obtenez l'ensemble de Julia. Vous trouverez ci-dessus un tableau avec les différentes
+                    fourchettes recommandées pour C selon la valeur de l'exposant k. Ces valeurs recommandées ne sont
+                    pas des vérités mathématiques mais elles sont basées sur mes observation. Il est possible d'obtenir
+                    des fractales en dehors de ces fourchettes de valeurs mais elles risquent d'être moins
+                    intéressantes.
+                    Il faut tenir compte que si vous choisissez une des valeurs proches de la valeur maximale
+                    recommandée, alors l'autre valeur doit être proche de zéro. </p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>k</th>
+                            <th>Partie réelle de C</th>
+                            <th>Partie imaginaire de C</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>2</td>
+                            <td>[-1.5 ; 0.5]</td>
+                            <td>[-1.2 ; 1.2]</td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>[-1 ; 0.8]</td>
+                            <td>[-1.3 ; 1.3]</td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td>[-1.3 ; 0.7]</td>
+                            <td>[-1 ; 1]</td>
+                        </tr>
+                        <tr>
+                            <td>5</td>
+                            <td>[-0.8 ; 0.8]</td>
+                            <td>[-0.8 ; 0.8]</td>
+                        </tr>
+                        <tr>
+                            <td>6</td>
+                            <td>[-1.2 ; 0.8]</td>
+                            <td>[-0.9 ; 0.9]</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p class="content-text">
+                    En générale, il est conseillé de choisir la valeur 100 pour le nombre d'itérations. Le nombre
+                    d'itérations maximal détermine la qualité de la fractale générée. Plus le nombre d'itérations est
+                    élevé, plus la fractale sera détaillée mais le temps de calcul augmentera également.
+                    Cependant, si le nombre d'itérations est trop élevé, il est possible que rien ne s'affiche et cela
+                    est dû au fait que, avec trop d'itérations, les points de la fractale s'éloignent tellement vite
+                    vers l'infini que le site leur attribue une couleur très proche de celle du fond.
+                    Il devient donc dans ce cas impossible de visualiser la fractale (voire "Visualisation et affichage"
+                    puis "Pour mieux observer").
+                </p>
+            </div>
+        </details>
+
+        <!-- SECTION 3 : Valeurs connues -->
+        <details class="sub-section">
+            <summary>Valeurs connues</summary>
+            <div class="content-wrapper">
+                <p class="content-text">
+                    Voici une liste des valeurs connues pour les paramètres des fractales impressionnantes. Lorsqu'une
+                    case est cochée, les paramètres correspondants seront utilisés pour générer la fractale une fois le
+                    bouton "Calculer la fractale" cliqué.
+                    Pour mieux apprécier ces fractales, il est fortement conseillé d'utiliser la fonction zoom (voir
+                    l'onglet "Utilisation du zoom").
+                </p>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>k</th>
+                            <th>C (réel + imaginaire)</th>
+                            <th>max_iter</th>
+                            <th>dégradé</th>
+                            <th>Caractéristique notable</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>2</td>
+                            <td>-0.123 + 0.745i <input type="checkbox" class="preset-checkbox" data-c-real="-0.123"
+                                    data-c-imag="0.745" data-k="2" data-max-iter="250" data-gradient="facultatif"
+                                    data-midpoint="off"></td>
+                            <td>250</td>
+                            <td>Dégradé facultatif</td>
+                            <td>Structure avec une auto-similarité frappante</td>
+                        </tr>
+
+                        <tr>
+                            <td>2</td>
+                            <td>-0.4 + 0.6i <input type="checkbox" class="preset-checkbox" data-c-real="-0.4"
+                                    data-c-imag="0.6" data-k="2" data-max-iter="250" data-gradient="conseillé"
+                                    data-midpoint="off"></td>
+                            <td>250</td>
+                            <td>Dégradé conseillé</td>
+                            <td>Motif répété, en forme d'archipel</td>
+                        </tr>
+
+                        <tr>
+                            <td>2</td>
+                            <td>-0.70176 - 0.3842i <input type="checkbox" class="preset-checkbox" data-c-real="-0.70176"
+                                    data-c-imag="-0.3842" data-k="2" data-max-iter="100" data-gradient="conseillé"
+                                    data-midpoint="off"></td>
+                            <td>100</td>
+                            <td>Dégradé conseillé</td>
+                            <td>Forte auto-similarité, symétrie approximative, en forme d'archipel</td>
+                        </tr>
+
+                        <tr>
+                            <td>3</td>
+                            <td>-0.5 + 0.2i <input type="checkbox" class="preset-checkbox" data-c-real="-0.5"
+                                    data-c-imag="0.2" data-k="3" data-max-iter="250" data-gradient="facultatif"
+                                    data-midpoint="off"></td>
+                            <td>250</td>
+                            <td>Dégradé facultatif</td>
+                            <td>Symétrie en 3 bras, zones fractales très rugeuse</td>
+                        </tr>
+
+                        <tr>
+                            <td>3</td>
+                            <td>-0.45 + 0.56i <input type="checkbox" class="preset-checkbox" data-c-real="-0.45"
+                                    data-c-imag="0.56" data-k="3" data-max-iter="250" data-gradient="conseillé"
+                                    data-midpoint="off"></td>
+                            <td>250</td>
+                            <td>Dégradé conseillé</td>
+                            <td>Trois spirales identiques et irrégulières</td>
+                        </tr>
+
+                        <tr>
+                            <td>4</td>
+                            <td>-0.1 + 0.8i <input type="checkbox" class="preset-checkbox" data-c-real="-0.1"
+                                    data-c-imag="0.8" data-k="4" data-max-iter="80" data-gradient="obligatoire"
+                                    data-midpoint="on"></td>
+                            <td>80</td>
+                            <td>Dégradé obligatoire</td>
+                            <td>Symétrie quadratique ou bilatérale, motifs cristallins</td>
+                        </tr>
+
+                        <tr>
+                            <td>4</td>
+                            <td>0.3 + 0.5i <input type="checkbox" class="preset-checkbox" data-c-real="0.3"
+                                    data-c-imag="0.5" data-k="4" data-max-iter="250" data-gradient="facultatif"
+                                    data-midpoint="off"></td>
+                            <td>250</td>
+                            <td>Dégradé facultatif</td>
+                            <td>Absence de structure interne, structure en double croix</td>
+                        </tr>
+
+                        <tr>
+                            <td>5</td>
+                            <td>0.1 + 0.7i <input type="checkbox" class="preset-checkbox" data-c-real="0.1"
+                                    data-c-imag="0.7" data-k="5" data-max-iter="100" data-gradient="obligatoire"
+                                    data-midpoint="on"></td>
+                            <td>100</td>
+                            <td>Dégradé obligatoire</td>
+                            <td>Symétrie pentagonale, motifs cristallins</td>
+                        </tr>
+
+                        <tr>
+                            <td>5</td>
+                            <td>-0.25 + 0.9i <input type="checkbox" class="preset-checkbox" data-c-real="-0.25"
+                                    data-c-imag="0.9" data-k="5" data-max-iter="50" data-gradient="obligatoire"
+                                    data-midpoint="on"></td>
+                            <td>50</td>
+                            <td>Dégradé obligatoire</td>
+                            <td>Étoile à cinque branches, densité aux extrémités</td>
+                        </tr>
+
+                        <tr>
+                            <td>6</td>
+                            <td>0.2 + 0.85i <input type="checkbox" class="preset-checkbox" data-c-real="0.2"
+                                    data-c-imag="0.85" data-k="6" data-max-iter="50" data-gradient="obligatoire"
+                                    data-midpoint="on"></td>
+                            <td>50</td>
+                            <td>Dégradé obligatoire</td>
+                            <td>Étoile à six branches, densité aux extrémités</td>
+                        </tr>
+
+                        <tr>
+                            <td>6</td>
+                            <td>-0.15 + 1.0i <input type="checkbox" class="preset-checkbox" data-c-real="-0.15"
+                                    data-c-imag="1.0" data-k="6" data-max-iter="250" data-gradient="facultatif"
+                                    data-midpoint="off"></td>
+                            <td>250</td>
+                            <td>Dégradé facultatif</td>
+                            <td>Centre dense avec six longs bras, forme en étoile</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <p class="content-text">
+                    Cette fois avec des valeurs de k non entières et certaines négatives, ce qui permet d'obtenir des
+                    fractales encore plus surprenantes et uniques. Ces valeurs sont moins connues et moins étudiées,
+                    mais elles produisent des formes fascinantes. Pour plus d'informations, veuillez regarder sous
+                    l'onglet "Pour aller plus loin".
+                </p>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>k</th>
+                            <th>C (réel + imaginaire)</th>
+                            <th>max_iter</th>
+                            <th>dégradé</th>
+                            <th>Caractéristique notable</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>2.5</td>
+                            <td>-0.3 + 0.7i <input type="checkbox" class="preset-checkbox" data-c-real="-0.3"
+                                    data-c-imag="0.7" data-k="2.5" data-max-iter="250" data-gradient="facultatif"
+                                    data-midpoint="off"></td>
+                            <td>250</td>
+                            <td>Dégradé facultatif</td>
+                            <td>Trois bras dont l'un est à moitié formé</td>
+                        </tr>
+                        <tr>
+                            <td>3.7</td>
+                            <td>0.2 + 0.76i <input type="checkbox" class="preset-checkbox" data-c-real="0.2"
+                                    data-c-imag="0.76" data-k="3.7" data-max-iter="250" data-gradient="conseillé"
+                                    data-midpoint="off"></td>
+                            <td>250</td>
+                            <td>Dégradé conseillé</td>
+                            <td>Quatre bras dont l'un n'est pas complètement formé</td>
+                        </tr>
+                        <tr>
+                            <td>√2</td>
+                            <td>0.45 + 0.6i <input type="checkbox" class="preset-checkbox" data-c-real="0.45"
+                                    data-c-imag="0.6" data-k="√2" data-max-iter="40" data-gradient="obligatoire"
+                                    data-midpoint="on"></td>
+                            <td>40</td>
+                            <td>Dégradé obligatoire</td>
+                            <td>Asymétrie avec des spirales douces et segmentées, effet decrescendo</td>
+                        </tr>
+                        <tr>
+                            <td>√3</td>
+                            <td>-0.28 + 0.74i <input type="checkbox" class="preset-checkbox" data-c-real="-0.28"
+                                    data-c-imag="0.74" data-k="√3" data-max-iter="100" data-gradient="obligatoire"
+                                    data-midpoint="on"></td>
+                            <td>100</td>
+                            <td>Dégradé obligatoire</td>
+                            <td>Asymétrie avec des spirales à trois bras, effet decrescendo</td>
+                        </tr>
+                        <tr>
+                            <td>π</td>
+                            <td>-0.1 + 0.9i <input type="checkbox" class="preset-checkbox" data-c-real="-0.1"
+                                    data-c-imag="0.9" data-k="π" data-max-iter="250" data-gradient="conseillé"
+                                    data-midpoint="off"></td>
+                            <td>250</td>
+                            <td>Dégradé conseillé</td>
+                            <td>Spirales serrées et régulières avec une légère déformation</td>
+                        </tr>
+                        <tr>
+                            <td>e ≈ 2.71828182846</td>
+                            <td>0.25 + 0.7i <input type="checkbox" class="preset-checkbox" data-c-real="0.25"
+                                    data-c-imag="0.7" data-k="e" data-max-iter="250" data-gradient="conseillé"
+                                    data-midpoint="off"></td>
+                            <td>250</td>
+                            <td>Dégradé conseillé</td>
+                            <td>trois bras, avec un bras coupé</td>
+                        </tr>
+                        <tr>
+                            <td>φ ≈ 1.61803398875</td>
+                            <td>0.47 + 0.31i <input type="checkbox" class="preset-checkbox" data-c-real="0.47"
+                                    data-c-imag="0.31" data-k="φ" data-max-iter="100" data-gradient="obligatoire"
+                                    data-midpoint="on"></td>
+                            <td>100</td>
+                            <td>Dégradé obligatoire</td>
+                            <td>Fractale douce et harmonieuse, effet decrescendo liée au nombre d'or</td>
+                        </tr>
+                        <tr>
+                            <td>κ ≈ 2.6854520010</td>
+                            <td>-0.52 + 0.63i <input type="checkbox" class="preset-checkbox" data-c-real="-0.52"
+                                    data-c-imag="0.63" data-k="κ" data-max-iter="250" data-gradient="obligatoire"
+                                    data-midpoint="on"></td>
+                            <td>250</td>
+                            <td>Dégradé obligatoire</td>
+                            <td>Trois spirales composée de spirale dont une est coupée</td>
+                        </tr>
+                        <tr>
+                            <td>δ ≈ 4.6692016091</td>
+                            <td>0.651 + 0.23i <input type="checkbox" class="preset-checkbox" data-c-real="0.21"
+                                    data-c-imag="0.83" data-k="δ" data-max-iter="100" data-gradient="facultatif"
+                                    data-midpoint="off"></td>
+                            <td>100</td>
+                            <td>Dégradé facultatif</td>
+                            <td>Étoile rugeuse à quatre membres avec la naissance d'un cinquième</td>
+                        </tr>
+                        <tr>
+                            <td>-2</td>
+                            <td>-0.4 + 0.6i <input type="checkbox" class="preset-checkbox" data-c-real="-0.4"
+                                    data-c-imag="0.6" data-k="-2" data-max-iter="250" data-gradient="facultatif"
+                                    data-midpoint="off"></td>
+                            <td>250</td>
+                            <td>Dégradé facultatif</td>
+                            <td>Deux blocs opposés l'un à l'autre, reliés par deux chemins</td>
+                        </tr>
+                        <tr>
+                            <td>-2</td>
+                            <td>-0.7 + 0.3i <input type="checkbox" class="preset-checkbox" data-c-real="-0.7"
+                                    data-c-imag="0.3" data-k="-2" data-max-iter="100" data-gradient="obligatoire"
+                                    data-midpoint="on"></td>
+                            <td>100</td>
+                            <td>Dégradé obligatoire</td>
+                            <td>Forme de constellation avec une symétrie centrale</td>
+                        </tr>
+
+                        <tr>
+                            <td>-2.5</td>
+                            <td>-0.3 + 0.5i <input type="checkbox" class="preset-checkbox" data-c-real="-0.3"
+                                    data-c-imag="0.5" data-k="-2.5" data-max-iter="50" data-gradient="obligatoire"
+                                    data-midpoint="on"></td>
+                            <td>50</td>
+                            <td>Dégradé obligatoire</td>
+                            <td>fillaments très fins, forme d'élastique coupé, fractale inversée</td>
+                        </tr>
+
+                        <tr>
+                            <td>-3</td>
+                            <td>0.2 + 0.6i <input type="checkbox" class="preset-checkbox" data-c-real="0.2"
+                                    data-c-imag="0.6" data-k="-3" data-max-iter="50" data-gradient="obligatoire"
+                                    data-midpoint="on"></td>
+                            <td>50</td>
+                            <td>Dégradé obligatoire</td>
+                            <td>fillaments très fins, forme de triangle mou, fractale inversée</td>
+                        </tr>
+                        <tr>
+                            <td>-1.5</td>
+                            <td>-0.2 + 0.8i <input type="checkbox" class="preset-checkbox" data-c-real="-0.2"
+                                    data-c-imag="0.8" data-k="-1.5" data-max-iter="250" data-gradient="facultatif"
+                                    data-midpoint="off"></td>
+                            <td>250</td>
+                            <td>Dégradé facultatif</td>
+                            <td>Forme très irrégulière et asymétrique, composée d'archipels</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </details>
+
+        <!-- SECTION 4 : Visualisation et affichage -->
+        <details class="sub-section">
+            <summary>Visualisation et affichage</summary>
+            <div class="content-wrapper">
+                <p class="content-text">
+                    Il est possible de choisir la couleur du fond et la couleur de la fractale. Il est également
+                    possible de choisir un mode de couleur uniforme ou un mode de couleur dégradé. Le mode uniforme
+                    permet d'avoir une couleur uniforme pour la fractale, ce qui est utile pour pouvoir mieux observer
+                    la forme de la fractale. Le mode dégradé permet d'avoir un dégradé de couleur pour la fractale.
+                    La couleur du fond est la couleur des 0% (les points qui ne font pas partie de la fractale). La
+                    couleur de la fractale est la couleur des 100% (les points qui font partie de la fractale). Entre
+                    ces deux extrèmes, il y a un dégradé de couleur qui est calculé en fonction du nombre d'itérations.
+                    Plus une valeur prend du temps à diverger ( s'envoler vers l'infini), plus elle sera proche de la
+                    couleur de la fractale (des 100%). Plus une valeur diverge rapidement, plus elle sera proche de la
+                    couleur du fond.
+                    Il est également possible de choisir la couleur du 50% (milieu du dégradé) si vous choisissez le
+                    mode dégradé. Ce système permet de personnaliser davantage l'apparence des fractales générées mais
+                    pas seulement, c'est aussi un puissant outil d'analyse. Grâce à ce mode couleur, il est possible de
+                    savoir quelles sont les régions où la fractale est plus dense.
+                </p>
+            </div>
+        </details>
+
+        <!-- SECTION 5 : Pour mieux observer -->
+        <details class="sub-section">
+            <summary>Pour mieux observer</summary>
+            <div class="content-wrapper">
+                <p class="content-text">
+                    Il arrive de ne rien voir ou de juste voir des points ou des taches bien que vous ayez entré des
+                    paramètres valides mais ça ne veut pas dire que la fractale n'existe pas.
+                    Dans ce cas, il est conseillé de passer en mode dégradé et si besoin, de choisir une valeur pour les
+                    50% (milieu du dégradé) qui contraste bien avec vos deux autres couleurs.
+                    Cela permet de mieux observer la fractale et de voir les zones où elle est plus dense. Si rien ne
+                    s'affiche malgré tout, il y a toujours la possibilité de baisser le nombre d'itérations maximales.
+                    Il est généralement conseillé, dans ce cas-là, de choisir une valeur de 50 ou de 25 pour le nombre
+                    d'itérations maximales.
+                    Des lors, la fractale sera visible mais moins détaillée. Il est également possible de zoomer sur le
+                    canevas pour mieux observer les zones où la fractale est plus dense (regarder sous l'onglet
+                    "utilisation du zoom").
+                </p>
+            </div>
+        </details>
+
+        <!-- SECTION 6 : Utilisation du zoom -->
+        <details class="sub-section">
+            <summary>Utilisation du zoom</summary>
+            <div class="content-wrapper">
+                <p class="content-text">
+                    Il est également possible de zoomer sur le canevas en cliquant sur celui-ci, ce qui va faire
+                    apparaître un cercle. Ce cercle est un cercle de zoom. Il est possible de choisir son rayon et une
+                    fois que vous êtes satisfait de la région ciblée, il suffit de cliquer sur le bouton "Appliquer le
+                    zoom". Vous pouvez zoomer autant de fois que vous le voulez.
+                    En appuyant sur le bouton "Réinitialiser la sélection", vous pouvez réinitialiser le zoom et refaire
+                    apparaître la fractale initiale.
+                    Lorsqu'une fractale est ajoutée à la bibliothèque, elle est sauvegardée avec le zoom appliqué. Cela
+                    signifie que si vous avez zoomé sur une région spécifique de la fractale avant de l'ajouter à votre
+                    bibliothèque, cette vue particulière sera conservée. Ainsi, lorsque vous reviendrez à cette fractale
+                    plus tard, vous retrouverez exactement le même niveau de détail et la même zone que vous aviez
+                    explorée.</p>
+
+                <p class="content-text">
+                    Ce zoom permet d'explorer la notion d'auto-similarité des fractales. En zoomant sur une région de la
+                    fractale, vous pouvez observer que la forme de la fractale se répète à différentes échelles. C'est
+                    ce qui fait la beauté des fractales, elles sont infiniment complexes et fascinantes à explorer.
+                    Cette fonctionnalité est particulièrement utile lorsque vous êtes en mode dégradé, car elle vous
+                    permet de zoomer sur les régions où la fractale est plus dense et d'observer les détails de la
+                    structure de la fractale. Plus la zone zoomée se situe proche des 100%, plus la fractale est dense
+                    et plus il y a de détails à observer.
+                    Il est donc conseillé de zoomer sur les zones les plus denses pour observer les détails de la
+                    fractale.</p>
+
+                <p class="content-text">Il est possible que le zoom fasse apparaître des éléments qui n'étaient pas
+                    visibles dans la vue d'ensemble. Une région qui semble lisse ou uniforme à faible zoom peut en
+                    réalité contenir une infinité de détails cachés. C'est l'un des principes fondamentaux des fractales
+                    : chaque niveau de zoom révèle une nouvelle couche de motifs, souvent totalement différente de ce
+                    que l'on voyait auparavant.
+                    Lorsque vous zoomez, vous n'agrandissez pas simplement une image : vous explorez une nouvelle
+                    portion de la fractale. À chaque étape, la fractale est recalculée, ce qui permet de dévoiler des
+                    structures qui étaient trop petites pour être perçues à l'échelle précédente. Ainsi, même une zone
+                    qui paraît vide peut se révéler pleine de spirales, de filaments ou de motifs inattendus dès que
+                    l'on s'en approche.
+                    Cette propriété donne au zoom une profondeur unique : chaque exploration peut mener à des formes
+                    inédites, et chaque détail peut cacher un univers entier de structures. C'est ce qui rend
+                    l'observation des fractales si fascinante et imprévisible.
+
+                </p>
+            </div>
+        </details>
+
+        <!-- SECTION 7 : Pour aller plus loin -->
+        <details class="sub-section">
+            <summary>Pour aller plus loin, fractales expérimentales</summary>
+            <div class="content-wrapper">
+                <p class="content-text">
+                    Dans ce site, il est aussi possible de s'aventurer dans le domaine des fractales expérimentales en
+                    utilisant des puissances irrationnelles pour l'exposant k. Contrairement aux puissances entières,
+                    les puissances irrationnelles ne correspondent pas à des objets standard de la théorie des
+                    fractales, mais elles produisent des formes fractales uniques et souvent surprenantes.
+                    L'utilisation de nombres irrationnels comme √2, √3, π, e (nombre d'Euler ≈ 2.71828), φ (nombre d'or
+                    ≈ 1.61803), δ (constante Feigenbaum ≈ 4.66920), et κ (constante Khinchin ≈ 2.6854520 ). Ces nombres
+                    irrationnels n'ont pas été choisis au hasard √2 et √3 sont des irrationnels géométriques
+                    fondamentaux, ils ont été les premiers nombres irrationnels des mathématiques et, ils se retrouvent
+                    dans toutes les figures géométrique auto-similaire. Ensuite, π et e sont utilisés dans presque tous
+                    les domaines mathématiques. En ce qui regarde le nombre d'or, φ, on le retrouve dans la nature et
+                    indirectement ou directement dans les fractales naturelles tel que dans les tournesols, les
+                    coquilles de nautiles et les pommes de pin. La constante de Feigenbaum δ se retrouve dans l'ensemble
+                    de Mandelbrot et parfois dans ce qui est de nature chaotique. C'est ce qui fait d'elle d'une
+                    constante directement liée aux fractales. Pour finir, κ, la constante de Khinchin, est
+                    une constante d'universalité en arithmétique mais elle est aussi liée aux systèmes chaotiques. Elle
+                    permet d'explorer des structures fractales qui ne sont pas limitées par les symétries habituelles
+                    des puissances entières. Ces fractales peuvent présenter des motifs plus complexes et moins
+                    prévisibles, offrant ainsi une expérience visuelle riche et intrigante.
+                    En expérimentant avec ces valeurs, vous pouvez découvrir des formes fractales qui défient les
+                    attentes traditionnelles et qui révèlent la beauté de la complexité mathématique. Comme on utilise
+                    de nouveaux exposants, la fourchette pour C varie.
+                </p>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>k</th>
+                            <th>Partie réelle de C</th>
+                            <th>Partie imaginaire de C</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>√2 ≈ 1.41421356</td>
+                            <td>[-0.2 ; 1]</td>
+                            <td>[-1.5 ; 1.5]</td>
+                        </tr>
+                        <tr>
+                            <td>√3 ≈ 1.73205080</td>
+                            <td>[-0.6 ; 0.8]</td>
+                            <td>[-1.4 ; 1.4]</td>
+                        </tr>
+                        <tr>
+                            <td>π ≈ 3,14159265</td>
+                            <td>[-0.7 ; 0.8]</td>
+                            <td>[-1.3 ; 1.3]</td>
+                        </tr>
+                        <tr>
+                            <td>e ≈ 2.71828182846</td>
+                            <td>[-1 ; 0.7]</td>
+                            <td>[-1.2 ; 1.2]</td>
+                        </tr>
+                        <tr>
+                            <td>φ ≈ 1.61803398875</td>
+                            <td>[-0.35 ; 1]</td>
+                            <td>[-1.3 ; 1.3]</td>
+                        </tr>
+                        <tr>
+                            <td>δ ≈ 4.6692016091</td>
+                            <td>[-1 ; 0.7]</td>
+                            <td>[-0.8 ; 0.8]</td>
+                        </tr>
+                        <tr>
+                            <td>κ ≈ 2.6854520010</td>
+                            <td>[-1.2 ; 0.7]</td>
+                            <td>[-1.3 ; 1.3]</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <p class="content-text">
+                    Il est aussi possible de choisir des exposants négatifs pour k. Pour ce faire, vous devez cliquer
+                    sur le bouton "Saisie libre" qui se situe dans le panel des nombres irrationnels.
+                    Ensuite, il suffit d'entrer la valeur souhaitée avec un signe négatif devant si tel est votre désir.
+                    Les exposants négatifs ne se comportent pas comme les exposants positifs. Ils transforment la
+                    formule Julia en une fonction rationnelle (z<sub>n+1</sub> = 1 / z<sub>n</sub><sup>k</sup> + C). Ce
+                    qui implique que les zones stables sont beaucoup moins nombreuses et plus petites. De plus, il y
+                    aura un trou au milieu de la fractale à cause de l'indéfinition de la nouvelle itération. Les
+                    valeurs négatives de k peuvent donc produire des fractales inversées.
+                    Les mêmes fourchettes de valeurs pour C peuvent être utilisées pour les exposants négatifs que celui
+                    pour les exposant positifs. En général, si une fractale obtenue avec un exposant k > 0 est
+                    intéressante, vous obtiendrez souvent une fractale tout aussi riche en inversant le signe de k mais
+                    ce n'est pas garanti.</p>
+
+
+
+
+                <p class="content-text"> En mode saisie libre, il est seulement accepté de mettre une valeur positive ou
+                    négative, entière ou décimale. Il n'est pas prévu d'y insérer des équations ou d'autres symboles que
+                    le site ne connaît pas.
+                    Si cela arrive et que vous lancez la fractale, celle-ci ne va pas apparaître et un message d'erreur
+                    en rouge apparaîtra tout en bas du site. Dans ce cas-là, veuillez raffraîchir la page.</p>
+
+            </div>
+        </details>
+
+        <!-- SECTION 8 : Fonctionnement de la bibliothèque -->
+        <details class="sub-section">
+            <summary>Fonctionnement de la bibliothèque</summary>
+            <div class="content-wrapper">
+                <p class="content-text">La bibliothèque de fractales complexes vous permet de sauvegarder et de
+                    retrouver facilement les fractales que vous avez générées. Chaque fractale est enregistrée avec ses
+                    paramètres spécifiques, ce qui vous permet de la régénérer à tout moment.
+                    La sauvegarde se fait dans l'espace de stockage du navigateur, ce qui signifie que vos fractales
+                    resteront disponibles même après avoir fermé le navigateur ou redémarré l'ordinateur. Cependant, si
+                    vous effacez les données de votre navigateur, toutes vos fractales sauvegardées seront perdues.
+                    Lorsque vous cliquez sur l'une de vos fractales, elle est affichée dans un espace dédié où vous
+                    pouvez l'explorer en zoomant ou en déplaçant la vue. Pour zoomer, il suffit de cliquer sur l'image
+                    et pour vous déplacer, il faut maintenir le clic et déplacer la souris. Pour réinitialiser le zoom,
+                    cliquez sur le bouton "Réinitialiser le zoom". Vous pouvez également naviguer entre vos fractales
+                    sauvegardées en utilisant les boutons "Suivant" et "Précédent" qui se situent tout en bas.
+                    Pour quitter cet espace, cliquez sur la croix blanche en haut à droite. Pour supprimer une fractale
+                    de votre bibliothèque, cliquez sur le bouton "Supprimer" situé sous l'image de la fractale que vous
+                    souhaitez retirer. Cette action supprimera définitivement la fractale de votre collection.
+                    La bibliothèque n'a pas un espace de stockage illimité, donc si vous avez beaucoup de fractales
+                    sauvegardées, il est possible que vous ne puissiez plus sauvegarder. Dans ce cas-là, un message
+                    d'erreur apparaîtra pour vous prévenir que vous ne pouvez plus sauvegarder de nouvelles fractales.
+                    Pour libérer de l'espace, vous pouvez supprimer certaines fractales de votre bibliothèque ou appuyer
+                    sur le bouton "Télécharger" pour les sauvegarder sur votre appareil.
+
+
+                </p>
+            </div>
+        </details>
+        <details class="sub-section" style="border-bottom: 4px double black; padding-top: 10px;">
+            <summary>L'objectif de ce site</summary>
+            <div class="content-wrapper">
+                <p class="content-text">L'objectif de ce site est de mettre en évidence que l'algèbre et la géométrie ne
+                    sont pas des domaines isolés, mais qu'ils sont étroitement liés et peuvent être utilisés ensemble
+                    pour comprendre des concepts mathématiques complexes.
+                    Ce site a été créé par Matteo Fischi avec l'aide de son entourage dans le cadre d'un travail de
+                    recherche explorant les différentes notions théoriques des fractales et le lien entre la géométrie
+                    et l'algèbre.
+                    Si vous voulez savoir comment ce site fonctionne, cliquez sur le lien suivant : <a
+                        href="source_code.pdf" target="_blank">code source</a>. Vous y trouverez le code source du site
+                    ainsi que des explications sur son fonctionnement. Vous pourrez ainsi comprendre comment les
+                    fractales sont générées et visualisées, et comment les différentes fonctionnalités du site sont
+                    implémentées.
+
+                </p>
+            </div>
+        </details>
+
+    </details>
+
+    <!-- Le titre principal de la page, qui indique clairement le sujet du site. -->
+
+    <p class="content-text">Bienvenue sur le site de visualisation de fractales complexes ! Ce site permet de générer et
+        de visualiser des fractales complexes à partir de paramètres personnalisés. Une fractale est une figure
+        géométrique qui présente une structure auto-similaire à différentes échelles.
+        Une figure dite auto-similaire est une figure qui se ressemble à elle-même à différentes échelles.
+        C'est-à-dire que si l'on prend une portion aussi petite soit-elle de la figure, elle devrait ressembler à la
+        figure originale. Mais une fractale n'a pas vraiment de définition pure, il s'agit plutôt d'une notion
+        intuitive.
+        Selon Mandelbrot, créateur du concept de fractale, une fractale est un objet irrégulier même si un zoom est
+        effectué dessus. Les fractales sont souvent utilisées pour modéliser des phénomènes naturels tels que les
+        nuages, les montagnes, les rivières, etc.</p>
+
+    <p class="content-text">Une fractale complexe est dite ainsi car elle est définie par une équation complexe qui est
+        itérée (répétée) un certain nombre de fois. Ce site permet de visualiser ces fractales à partir de paramètres
+        personnalisés. Les fractales classiques (Mandelbrot, Julia, Multibrot) utilisent des puissances entières
+        k≥2. Ici, il est aussi possible d'utiliser des puissances irrationnelles (π, e, φ, √2, √3, δ, κ), qui ne
+        correspondent pas à des objets standard de la théorie, mais produisent des formes fractales expérimentales et
+        souvent surprenantes. Il existe une infinité de fractales différentes, chacune ayant ses propres
+        caractéristiques et ses propriétés uniques.
+        Alors, n'hésitez pas à explorer les différentes formes que vous pouvez créer avec ces itérations ! Vous pouvez
+        également sauvegarder vos fractales préférées dans votre bibliothèque personnelle pour les consulter
+        ultérieurement. Pour plus d'informations, veuillez cliquer sur le bouton ☰ situé en haut à gauche. Amusez-vous
+        bien !
+    <div class="images-row">
+        <!-- Cette rangée montre des exemples de fractales générées par le site. -->
+        <img src="images/img_fra_1.png" alt="">
+        <img src="images/img_fra_18.png" alt="">
+        <img src="images/img_fra_3.png" alt="">
+        <img src="images/img_fra_4.png" alt="">
+    </div>
+
+
+    </p>
+    <!-- La balise <p> est utilisée pour définir un paragraphe de texte, et la classe "content-text" est utilisée pour appliquer le style défini précédemment. -->
+
+
+    <div class="controls">
+        <!-- Cette section contient les contrôles pour entrer les paramètres de la fractale, tels que les parties réelle et imaginaire de C, la valeur de k, le nombre maximum d'itérations, ainsi que les boutons pour générer la fractale et sauvegarder l'image. Les éléments sont organisés à l'aide de la classe "controls" qui applique le style défini précédemment.--->
+
+        <label>Paramètre C partie réelle : </label>
+        <!-- La balise <label> est utilisée pour définir une étiquette pour un élément. -->
+
+        <input type="text" id="c_real" value="-0.7" inputmode="decimal">
+        <!-- Ce champ reçoit la partie réelle de C. Le clavier numérique facilite la saisie sur téléphone. -->
+
+        <span id="val_c"> -0.7 </span>
+        <!-- La balise <span> est utilisée pour afficher la valeur actuelle de la partie réelle de C à côté du champ de saisie. L'id "val_c" permet de cibler cet élément pour mettre à jour sa valeur lorsque l'utilisateur modifie le champ de saisie. -->
+
+        <br><br>
+        <!-- Les balises <br> sont utilisées pour créer des sauts de ligne afin d'espacer les éléments. -->
+
+        <label>Paramètre C partie imaginaire : </label>
+        <!-- Une autre étiquette pour le champ de saisie de la partie imaginaire de C. -->
+
+        <input type="text" id="c_imag" value="0.27015" inputmode="decimal">
+        <!-- Ce champ reçoit la partie imaginaire de C. -->
+
+        <span id="val_c_imag"> 0.27015 </span>
+        <!-- Un autre élément <span> pour afficher la valeur actuelle de la partie imaginaire de C. -->
+
+        <br><br>
+
+        <label>Valeur de k : </label>
+        <!-- Une étiquette pour le champ de saisie de la valeur de k. -->
+
+        <!-- Le curseur règle k entre 2 et 6 ; le champ texte permet les valeurs hors de cette plage et les constantes. -->
+        <input type="range" id="power_slider" min="2" max="6" value="2" step="0.1" style="width: 160px;">
+        <input type="text" id="power" value="" inputmode="decimal"
+            style="width: 90px; margin-left: 8px; display: none;">
+
+        <!-- Le curseur sert aux valeurs simples, tandis que le champ texte sert au mode de saisie libre. -->
+
+        <span id="val_power">2</span>
+        <!-- Un élément <span> pour afficher la valeur actuelle de k à côté des contrôles. -->
+        <!-- Ce texte précise les valeurs acceptées dans le champ de saisie libre. -->
+        <div id="free-entry-help" style="margin-top:6px; font-size:0.85em; color:#334155; display:none;">Valeurs admises
+            : nombres positifs, négatifs, entiers ou décimaux (jusqu'à 0.000'001).</div>
+
+        <div style="margin-top: 8px;">
+            <!-- Cette case ouvre la liste des constantes irrationnelles disponibles pour k. -->
+            <input type="checkbox" id="special-numbers-toggle">
+            <label for="special-numbers-toggle">nombres irrationnels</label>
+            <!-- Ce bouton revient au curseur après une saisie personnalisée. -->
+            <button type="button" id="return-slider-button" style="margin-left:8px; display:none;">Revenir au
+                curseur</button>
+        </div>
+
+        <div id="special-numbers-panel" class="special-numbers-panel" style="display:none;">
+            <!-- Chaque bouton insère une constante ou permet de saisir une valeur libre. -->
+            <div class="special-numbers-grid">
+                <button type="button" class="special-number-btn" data-value="√2">√2</button>
+                <button type="button" class="special-number-btn" data-value="√3">√3</button>
+                <button type="button" class="special-number-btn" data-value="π">π</button>
+                <button type="button" class="special-number-btn" data-value="e">e</button>
+                <button type="button" class="special-number-btn" data-value="φ">φ</button>
+                <button type="button" class="special-number-btn" data-value="δ">δ</button>
+                <button type="button" class="special-number-btn" data-value="κ">κ</button>
+                <button type="button" class="special-number-btn" id="free-entry-toggle" type="button">Saisie
+                    libre</button>
+            </div>
+        </div>
+
+        <br><br>
+
+        <label>Nombre maximum d'itérations : </label>
+        <!-- Une étiquette pour le champ de saisie du nombre maximum d'itérations. -->
+
+        <input type="text" id="max_iter" value="100" inputmode="decimal">
+        <!-- Un champ de saisie pour le nombre maximum d'itérations, avec une valeur par défaut de 100, un pas de 5, et une valeur minimale de 10 pour éviter des valeurs trop petites qui ne produiraient pas de résultats intéressants. -->
+
+        <span id="val_max_iter"> 100 </span>
+        <!-- Un élément <span> pour afficher la valeur actuelle du nombre maximum d'itérations à côté du champ de saisie. -->
+
+        <br><br>
+
+        <div class="color-controls">
+            <!-- Ces boutons sélectionnent le mode de coloration de la fractale. -->
+            <label>Mode de couleur</label>
+            <!-- Le premier bouton choisit une couleur uniforme ; le second active le dégradé. -->
+            <div class="mode-selector">
+                <button type="button" class="mode-choice active" id="mode-uniform" data-mode="uniform" title="Uniforme">
+                    <span class="mode-icon uniform-icon" id="icon-uniform"></span>
+                </button>
+                <button type="button" class="mode-choice" id="mode-gradient" data-mode="gradient" title="Dégradé">
+                    <span class="mode-icon gradient-icon" id="icon-gradient"></span>
+                </button>
+            </div>
+            <div class="color-pickers">
+                <!-- Ces contrôles règlent les couleurs du fond et de la fractale. -->
+                <div class="color-picker-row">
+                    <label for="bg_color">Couleur du fond</label>
+                    <label class="color-picker-btn" id="bg_color_label" for="bg_color"
+                        title="Choisir la couleur du fond">
+                        <span class="swatch" id="bg_color_swatches"></span>
+                    </label>
+                    <input type="color" id="bg_color" value="#ffffff" style="display:none;">
+                </div>
+                <div class="color-picker-row">
+                    <label for="fractal_color">Couleur de la fractale</label>
+                    <label class="color-picker-btn" id="fractal_color_label" for="fractal_color"
+                        title="Choisir la couleur de la fractale">
+                        <span class="swatch" id="fractal_color_swatches"></span>
+                    </label>
+                    <input type="color" id="fractal_color" value="#000000" style="display:none;">
+                </div>
+            </div>
+            <div class="color-pickers optional-midpoint" id="midpoint-controls">
+                <!-- Ces contrôles activent et règlent la couleur centrale du dégradé. -->
+                <input type="checkbox" id="use_midpoint_color">
+                <label for="use_midpoint_color">Choisir la couleur du 50%</label>
+                <label class="midpoint-picker-btn" id="midpoint_color_label" for="midpoint_color" style="display:none;"
+                    title="Choisir la couleur du 50%">
+                    <span class="swatch" id="midpoint_color_swatches"></span>
+                </label>
+                <input type="color" id="midpoint_color" value="#00aaff" style="display:none;">
+            </div>
+            <div id="gradient-legend" class="gradient-legend" style="display:none;">
+                <!-- Le code Python remplit ces éléments avec les couleurs et les pourcentages. -->
+                <div class="gradient-bar" id="gradient-bar"></div>
+                <div class="legend-labels" id="legend-labels"></div>
+            </div>
+        </div>
+
+        <br><br>
+
+        <div class="controls"><button id="btn-calcul" py-click="generer_fractale">Calculer la fractale</button>
+            <!-- Un bouton pour déclencher la génération de la fractale en appelant la fonction "generer_fractale" lorsque l'utilisateur clique dessus. -->
+
+            <progress id="p-bar" value="0" max="100" style="width: 100%;"></progress>
+        </div>
+        <!-- Une barre de progression pour indiquer l'avancement du calcul de la fractale. La valeur initiale est 0 et le maximum est 100, ce qui permet de mettre à jour la barre en fonction du pourcentage d'avancement du calcul. -->
+
+        <br><br>
+
+        <button id="btn-save" py-click="sauvegarder_image">Ajouter à ma bibliothèque</button>
+        <!-- Un bouton pour sauvegarder l'image de la fractale générée dans une bibliothèque personnelle. Lorsque l'utilisateur clique sur ce bouton, la fonction "sauvegarder_image" est appelée pour enregistrer les paramètres et l'image de la fractale dans le stockage local du navigateur. -->
+
+    </div>
+
+    <div id="output"></div>
+    <!-- Un élément <div> pour afficher des messages à l'utilisateur, tels que "Calcul en cours..." ou "Calcul terminé !". L'id "output" permet de cibler cet élément pour mettre à jour son contenu en fonction de l'état du calcul. -->
+
+    <div id="canvas-container">
+        <canvas id="fractalCanvas" width="500" height="500"></canvas>
+        <!-- Un élément <canvas> où la fractale sera dessinée. L'id "fractalCanvas" permet de cibler ce canvas dans le code JavaScript pour dessiner la fractale générée en fonction des paramètres entrés par l'utilisateur. Les dimensions internes sont augmentées pour garder une meilleure résolution lors du zoom. -->
+        <div id="selection-circle"></div>
+        <!-- Un élément <div> qui servira à afficher visuellement la zone de zoom sélectionnée sur le canvas. -->
+    </div>
+
+    <div id="zoom-controls">
+        <!-- Le curseur définit le diamètre du cercle ; le premier bouton recalcule cette zone et le second revient à la vue initiale. -->
+        <label>Diamètre de la zone de zoom :</label>
+        <input type="range" id="selection_diameter" min="10" max="250" value="100" step="5">
+        <span id="val_diameter">100</span> px
+        <br><br>
+        <button id="btn-apply-zoom" type="button">Effectuer le zoom</button>
+        <button id="btn-reset-selection" type="button">Réinitialiser la sélection</button>
+    </div>
+
+    <div id="lightbox"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 1000; flex-direction: column; align-items: center; justify-content: flex-start; overflow-y: auto; padding: 0; box-sizing: border-box;">
+        <!-- Un élément <div> qui sert de "lightbox" pour afficher une version agrandie de la fractale lorsque l'utilisateur clique sur une image dans la bibliothèque. Le style initial est défini pour que le lightbox soit caché (display: none) et qu'il couvre toute la fenêtre avec un fond sombre. Le lightbox utilise Flexbox pour centrer son contenu à la fois horizontalement et verticalement. -->
+
+        <span onclick="document.querySelector('#lightbox').style.display='none'"
+            style="position: absolute; top: 20px; right: 30px; font-size: 30px; color: white; cursor: pointer;">&times;</span>
+        <!-- Un élément <span> qui agit comme un bouton de fermeture pour le lightbox. Lorsque l'utilisateur clique sur ce bouton, le lightbox est caché en changeant son style display à 'none'. Le style positionné en haut à droite avec une grande taille de police et une couleur blanche rend ce bouton facilement visible et accessible pour fermer le lightbox. -->
+
+        <div class="lightbox-content">
+            <div id="lightbox-image-wrapper" class="lightbox-image-wrapper">
+                <img id="lightbox-img">
+                <!-- Un élément <img> qui affichera l'image agrandie de la fractale lorsque le lightbox est ouvert. L'id "lightbox-img" permet de cibler cette image dans le code JavaScript pour mettre à jour sa source (src) avec l'image de la fractale sélectionnée. Le style max-width et max-height garantit que l'image s'adapte à la taille du lightbox sans dépasser les limites, tandis que la bordure blanche ajoute un contraste pour mieux mettre en valeur l'image. -->
+                <!-- Cette lentille montre la position ciblée pendant le zoom. -->
+                <div id="lightbox-zoom-lens" class="lightbox-zoom-lens"></div>
+            </div>
+
+            <!-- Ce bouton remet l'image agrandie à son échelle normale. -->
+            <button id="lightbox-zoom-reset" class="lightbox-zoom-reset" type="button">Réinitialiser le zoom</button>
+            <div id="lightbox-caption" class="lightbox-caption"></div>
+            <!-- Un élément <div> pour afficher une légende ou des informations supplémentaires sur la fractale affichée dans le lightbox. L'id "lightbox-caption" permet de cibler cet élément pour mettre à jour son contenu avec des détails tels que les paramètres utilisés pour générer la fractale. Le style définit une boîte claire et lisible pour présenter les informations de manière simple et structurée. -->
+        </div>
+
+        <div id="lightbox-controls"
+            style="position: relative; margin-top: 8px; align-self: center; z-index: 9999; display: flex; gap: 0; pointer-events: auto; background: transparent; padding: 0; border-radius: 0; box-shadow: none;">
+            <!-- Un élément <div> pour contenir les contrôles de navigation (boutons "Précédent" et "Suivant") dans le lightbox, permettant à l'utilisateur de parcourir les différentes fractales de sa bibliothèque sans fermer le lightbox. L'id "lightbox-controls" permet de cibler cet élément pour ajouter des styles ou des fonctionnalités supplémentaires si nécessaire. -->
+
+            <button id="prev-btn"
+                style="padding: 10px 16px; margin: 0; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.12); color: white; border-radius: 0;">&larr;
+                Précédent</button>
+            <!-- Un bouton pour naviguer vers la fractale précédente dans la bibliothèque. Lorsque l'utilisateur clique sur ce bouton, la fonction "image_precedente" est appelée pour afficher la fractale précédente dans le lightbox. Le style ajoute du padding pour rendre le bouton plus grand et une marge à droite pour séparer les deux boutons. -->
+
+            <button id="next-btn"
+                style="padding: 10px 16px; margin: 0; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.12); color: white; border-radius: 0;">Suivant
+                &rarr; </button>
+            <!-- Un bouton pour naviguer vers la fractale suivante dans la bibliothèque. Lorsque l'utilisateur clique sur ce bouton, la fonction "image_suivante" est appelée pour afficher la fractale suivante dans le lightbox. Le style ajoute du padding pour rendre le bouton plus grand. -->
+        </div>
+    </div>
+
+    <script type="py">
+        # Le script Python contient les fonctions qui gèrent la génération de la fractale, la sauvegarde des images dans la bibliothèque, l'affichage des images dans le lightbox, et la mise à jour des valeurs affichées à côté des champs de saisie.
+        
+        from pyscript import document, window
+        # Ces imports permettent d'accéder au DOM (Document Object Model) de la page web et au stockage local du navigateur pour manipuler les éléments de la page et stocker les données de la bibliothèque de fractales.
+        
+        from pyodide.ffi import create_proxy
+        # L'import de create_proxy permet de créer des fonctions proxy qui peuvent être utilisées comme gestionnaires d'événements pour les éléments HTML, permettant ainsi d'appeler des fonctions Python en réponse à des événements JavaScript tels que les clics ou les changements de valeur dans les champs de saisie.
+        
+        import json
+        # L'import de json permet de convertir les données de la bibliothèque de fractales en format JSON pour les stocker dans le stockage local du navigateur, et de les récupérer et les convertir à nouveau en objets Python lorsque nécessaire.
+        
+        import math
+        # L'import de math permet d'interpréter les constantes mathématiques spéciales comme π, e ou les racines carrées.
+        
+        import asyncio
+        # L'import de asyncio permet de gérer le calcul de la fractale de manière à ne pas bloquer l'interface pendant le processus de génération, en permettant des mises à jour progressives du canvas et de la barre de progression.
+
+        from js import console
+        
+        from js import document
+       
+        from pyodide.ffi import create_proxy
+        
+        # Ces variables mémorisent l'état du déplacement de l'image dans le lightbox.
+        is_panning = False
+        start_x = 0
+        start_y = 0
+        pan_x = 0
+        pan_y = 0
+        current_scale = 1.0
+        pan_was_moved = False
+        suppress_zoom_on_click = False
+
+        # Limite le déplacement de l'image aux bords visibles pendant le zoom.
+        def clamp_pan(pan_value, scale_value):
+            max_offset = max(0.0, (scale_value - 1.0) * 250.0)
+            return max(-max_offset, min(max_offset, pan_value))
+
+        # Démarre le déplacement de l'image agrandie avec le clic gauche.
+        def start_pan(event):
+            global is_panning, start_x, start_y, pan_was_moved
+            if current_scale <= 1.0 or event.button != 0:
+                return
+            is_panning = True
+            pan_was_moved = False
+            start_x = event.clientX
+            start_y = event.clientY
+            event.preventDefault()
+            event.stopPropagation()
+        
+        # Déplace l'image tant que le bouton de la souris reste enfoncé.
+        def do_pan(event):
+            global is_panning, pan_x, pan_y, current_scale, pan_was_moved, start_x, start_y
+
+            if not is_panning or current_scale <= 1.0:
+                return
+
+            dx = event.clientX - start_x
+            dy = event.clientY - start_y
+
+            if abs(dx) < 0.5 and abs(dy) < 0.5:
+                return
+
+            pan_was_moved = True
+            pan_x += dx
+            pan_y += dy
+
+            pan_x = clamp_pan(pan_x, current_scale)
+            pan_y = clamp_pan(pan_y, current_scale)
+
+            start_x = event.clientX
+            start_y = event.clientY
+
+            img = document.querySelector("#lightbox-img")
+            img.style.transform = f"scale({current_scale}) translate({pan_x}px, {pan_y}px)"
+
+        # Termine le déplacement et empêche un clic de lancer aussi le zoom.
+        def end_pan(event):
+            global is_panning, pan_was_moved, suppress_zoom_on_click
+            if not is_panning:
+                return
+            is_panning = False
+            if pan_was_moved:
+                suppress_zoom_on_click = True
+            pan_was_moved = False
+            event.preventDefault()
+            event.stopPropagation()
+
+
+        start_pan_proxy = create_proxy(start_pan)
+        do_pan_proxy = create_proxy(do_pan)
+        end_pan_proxy = create_proxy(end_pan)
+
+        # Ces écouteurs démarrent le déplacement au clic, le poursuivent à la souris et l'arrêtent au relâchement.
+        img = document.querySelector("#lightbox-img")
+        img.addEventListener("mousedown", start_pan_proxy)
+        document.addEventListener("mousemove", do_pan_proxy)
+        document.addEventListener("mouseup", end_pan_proxy)
+
+
+
+
+
+        # Index de la fractale actuellement affichée dans le lightbox.
+        current_index = 0
+        # Une variable globale pour suivre l'index de la fractale actuellement affichée dans le lightbox, ce qui permet de naviguer entre les différentes fractales de la bibliothèque en utilisant les boutons "Précédent" et "Suivant".
+
+        # Nombre d'itérations calculées pour la dernière fractale générée.
+        dernier_nombre_calculs = 0
+        # Stocke le nombre de calculs effectués lors du dernier calcul de fractale.
+
+        view_center_x = 0.0
+        view_center_y = 0.0
+        view_scale = 4.0
+        # Centre et largeur de la région du plan complexe affichée sur le canvas.
+
+        # Position sélectionnée en pixels du canvas et dans la fenêtre du navigateur.
+        selection_center_x = 0.0
+        selection_center_y = 0.0
+        selection_center_x_display = 0.0
+        selection_center_y_display = 0.0
+        selection_center_x_complex = 0.0
+        selection_center_y_complex = 0.0
+        selection_diameter = 100.0
+        selection_active = False
+        # Le centre complexe sert au calcul ; le centre écran sert à dessiner le cercle.
+        # Le diamètre et l'état indiquent la taille et la présence d'une sélection active.
+
+        # Valeurs de couleur utilisées par défaut avant la génération d'une fractale.
+        current_color_mode = "uniform"
+        selected_bg_color = "#ffffff"
+        selected_fractal_color = "#000000"
+        use_midpoint_color = False
+        midpoint_color = "#00aaff"
+
+        
+
+        # Convertit une couleur hexadécimale en composantes rouge, verte et bleue.
+        def hex_to_rgb(hex_color):
+            hex_color = hex_color.lstrip("#")
+            return tuple(int(hex_color[i:i+2], 16) for i in (0, 2, 4))
+
+        # Calcule une couleur intermédiaire entre deux couleurs.
+        def interpolate_color(start_color, end_color, ratio):
+            ratio = max(0.0, min(1.0, ratio))
+            start_rgb = hex_to_rgb(start_color)
+            end_rgb = hex_to_rgb(end_color)
+            rgb = tuple(int(start + (end - start) * ratio) for start, end in zip(start_rgb, end_rgb))
+            return "#{:02x}{:02x}{:02x}".format(*rgb)
+
+        # Renvoie la couleur du dégradé, avec une couleur centrale facultative.
+        def get_gradient_color(ratio, bg_color, fractal_color, midpoint_color_value, midpoint_enabled):
+            if not midpoint_enabled:
+                return interpolate_color(bg_color, fractal_color, ratio)
+            if ratio <= 0.5:
+                return interpolate_color(bg_color, midpoint_color_value, ratio / 0.5 if 0.5 > 0 else 0.0)
+            return interpolate_color(midpoint_color_value, fractal_color, (ratio - 0.5) / 0.5 if 0.5 > 0 else 0.0)
+
+        # Convertit k en nombre, y compris les constantes spéciales reconnues.
+        def parse_power_value(raw_value):
+            text = (raw_value or "").strip()
+            if not text:
+                return 2.0
+
+            normalized = text.lower().replace(" ", "")
+
+            sign = -1 if normalized.startswith("-") else 1
+            if normalized.startswith(("+", "-")):
+                normalized = normalized[1:]
+
+            special_values = {
+                "pi": math.pi,
+                "π": math.pi,
+                "e": math.e,
+                "phi": (1 + math.sqrt(5)) / 2,
+                "φ": (1 + math.sqrt(5)) / 2,
+                "sqrt2": math.sqrt(2),
+                "sqrt(2)": math.sqrt(2),
+                "√2": math.sqrt(2),
+                "sqrt3": math.sqrt(3),
+                "sqrt(3)": math.sqrt(3),
+                "√3": math.sqrt(3),
+                "delta": 4.669201609102990,
+                "δ": 4.669201609102990,
+                "kappa": 2.6854520010919,
+                "κ": 2.6854520010919,
+            }
+            if normalized in special_values:
+                return sign * special_values[normalized]
+            try:
+                return sign * float(normalized)
+            except ValueError:
+                return None 
+
+
+        # Actualise les aperçus de couleurs et la légende du dégradé.
+        def mettre_a_jour_palette_visuelle(event=None):
+            global current_color_mode, selected_bg_color, selected_fractal_color, use_midpoint_color, midpoint_color
+            selected_bg_color = document.querySelector("#bg_color").value
+            selected_fractal_color = document.querySelector("#fractal_color").value
+            use_midpoint_color = document.querySelector("#use_midpoint_color").checked
+            midpoint_color = document.querySelector("#midpoint_color").value
+            midpoint_controls = document.querySelector("#midpoint-controls")
+            midpoint_label = document.querySelector("#midpoint_color_label")
+            bg_swatches = document.querySelector("#bg_color_swatches")
+            fractal_swatches = document.querySelector("#fractal_color_swatches")
+            if bg_swatches is not None:
+                bg_swatches.style.background = selected_bg_color
+            if fractal_swatches is not None:
+                fractal_swatches.style.background = selected_fractal_color
+            midpoint_label.style.display = "inline-flex" if use_midpoint_color else "none"
+            midpoint_label.querySelector(".swatch").style.background = midpoint_color
+            midpoint_controls.style.display = "flex" if current_color_mode == "gradient" else "none"
+            if current_color_mode != "gradient":
+                document.querySelector("#use_midpoint_color").checked = False
+            uniform_icon = document.querySelector("#icon-uniform")
+            gradient_icon = document.querySelector("#icon-gradient")
+            uniform_icon.style.setProperty("--bg-color", selected_bg_color)
+            uniform_icon.style.setProperty("--fractal-color", selected_fractal_color)
+            gradient_icon.style.setProperty("--bg-color", selected_bg_color)
+            gradient_icon.style.setProperty("--fractal-color", selected_fractal_color)
+
+            legend = document.querySelector("#gradient-legend")
+            if current_color_mode == "gradient":
+                legend.style.display = "block"
+                bar = document.querySelector("#gradient-bar")
+                labels = document.querySelector("#legend-labels")
+                bar.innerHTML = ""
+                labels.innerHTML = ""
+                for step in range(11):
+                    color = get_gradient_color(step / 10, selected_bg_color, selected_fractal_color, midpoint_color, use_midpoint_color)
+                    segment = document.createElement("div")
+                    segment.className = "gradient-step"
+                    segment.style.background = color
+                    bar.appendChild(segment)
+                    label = document.createElement("span")
+                    label.innerText = f"{step * 10}%"
+                    labels.appendChild(label)
+            else:
+                legend.style.display = "none"
+
+        # Sélectionne le mode uniforme ou dégradé et actualise les contrôles.
+        def set_color_mode(mode):
+            global current_color_mode
+            current_color_mode = mode
+            for btn in document.querySelectorAll(".mode-choice"):
+                btn.classList.toggle("active", btn.getAttribute("data-mode") == mode)
+            mettre_a_jour_palette_visuelle()
+
+        # Affiche ou masque les boutons de constantes irrationnelles.
+        def basculer_nombres_irrationnels(event=None):
+            panel = document.querySelector("#special-numbers-panel")
+            toggle = document.querySelector("#special-numbers-toggle")
+            if panel and toggle:
+                panel.style.display = "block" if toggle.checked else "none"
+
+        # Insère la constante choisie dans le champ de puissance k.
+        def inserer_valeur_special(symbol):
+            power_input = document.querySelector("#power")
+            if power_input is not None:
+                power_input.value = symbol or ""
+                mettre_a_jour_valeurs(None)
+
+        # Bascule entre le curseur de puissance et la saisie libre.
+        def set_power_mode(free_mode):
+            power_input = document.querySelector("#power")
+            power_slider = document.querySelector("#power_slider")
+            help_text = document.querySelector("#free-entry-help")
+            return_button = document.querySelector("#return-slider-button")
+            special_panel = document.querySelector("#special-numbers-panel")
+            special_toggle = document.querySelector("#special-numbers-toggle")
+            if power_input is None or power_slider is None:
+                return
+            if free_mode:
+                power_slider.style.display = "none"
+                power_input.style.display = "inline-block"
+                power_input.value = power_input.value or ""
+
+                if help_text is not None:
+                    help_text.style.display = "block"
+                if return_button is not None:
+                    return_button.style.display = "inline-block"
+                if special_panel is not None:
+                    special_panel.style.display = "none"
+                if special_toggle is not None:
+                    special_toggle.checked = False
+            else:
+                power_slider.style.display = "inline-block"
+                power_input.style.display = "none"
+                power_input.value = power_slider.value
+                if help_text is not None:
+                    help_text.style.display = "none"
+                if return_button is not None:
+                    return_button.style.display = "none"
+                power_slider.value = power_slider.value or "2"
+                document.querySelector("#val_power").innerText = power_slider.value
+
+        # Active et sélectionne le champ de saisie libre de k.
+        def activer_saisie_libre(event=None):
+            power_input = document.querySelector("#power")
+            if power_input is not None:
+                power_input.value = power_input.value or ""
+                power_input.focus()
+            set_power_mode(True)
+
+        # Rétablit le curseur de puissance et sa valeur par défaut.
+        def retourner_au_curseur(event=None):
+            power_input = document.querySelector("#power")
+            power_slider = document.querySelector("#power_slider")
+            if power_input is None or power_slider is None:
+                return
+            power_slider.value = "2"
+            power_input.value = "2"
+            document.querySelector("#val_power").innerText = "2"
+            set_power_mode(False)
+
+        # Synchronise le champ numérique et le curseur lorsqu'ils sont compatibles.
+        def synchroniser_controles_power(event=None):
+            power_input = document.querySelector("#power")
+            power_slider = document.querySelector("#power_slider")
+            if power_input is None or power_slider is None:
+                return
+            if power_slider.style.display == "none":
+                return
+            try:
+                numeric_value = float(power_input.value)
+            except ValueError:
+                return
+            power_slider.value = str(max(2.0, min(6.0, numeric_value)))
+            power_input.value = power_slider.value
+
+        # Copie la valeur du curseur dans le champ de puissance.
+        def appliquer_valeur_slider(event=None):
+            power_input = document.querySelector("#power")
+            power_slider = document.querySelector("#power_slider")
+            if power_input is None or power_slider is None:
+                return
+            power_input.value = power_slider.value
+            mettre_a_jour_valeurs(None)
+
+        # Remet à zéro le centre, l'échelle et la sélection de zoom.
+        def reinitialiser_etat_zoom():
+            global view_center_x, view_center_y, view_scale, selection_active
+            view_center_x = 0.0
+            view_center_y = 0.0
+            view_scale = 4.0
+            selection_active = False
+            document.querySelector("#selection-circle").style.display = "none"
+            document.querySelector("#selection_diameter").value = "100"
+            document.querySelector("#val_diameter").innerText = "100"
+
+        async def generer_fractale(event):
+        # Cette fonction génère la fractale en fonction des paramètres entrés par l'utilisateur. Elle met à jour la barre de progression pendant le calcul et affiche un message lorsque le calcul est terminé.
+            
+            global dernier_nombre_calculs
+
+            canvas = document.querySelector("#fractalCanvas")
+            # Sélectionne le canvas où la fractale sera dessinée en utilisant son id "fractalCanvas".
+
+            ctx = canvas.getContext("2d")
+            # Obtient le contexte du dessin 2D du canvas, ce qui permet de dessiner la fractale en utilisant les méthodes de dessin disponibles. C'est un peu comme si le canvas est une feuille de papier et le ctx est le crayon que l'on utilise pour dessiner dessus.
+
+            width, height = canvas.width, canvas.height
+            # Récupère les dimensions du canvas pour savoir sur quelle surface dessiner la fractale.
+
+            p_bar = document.querySelector("#p-bar")
+            # Sélectionne la barre de progression en utilisant son id "p-bar" pour pouvoir mettre à jour sa valeur pendant le calcul de la fractale.
+            
+            output = document.querySelector("#output")
+            # Sélectionne l'élément de sortie pour afficher des messages à l'utilisateur, comme "Calcul en cours..." ou "Calcul terminé !", en utilisant son id "output".
+
+            output.innerText = "Calcul en cours..."
+            # Met à jour le texte de l'élément de sortie.
+            
+            btn = document.querySelector("#btn-calcul")
+            zoom_btn = document.querySelector("#btn-apply-zoom")
+            reset_btn = document.querySelector("#btn-reset-selection")
+            # Sélectionne les boutons concernés pour les désactiver pendant le processus de génération afin d'éviter que l'utilisateur ne déclenche plusieurs actions en même temps.
+            
+            btn.disabled = True
+            zoom_btn.disabled = True
+            reset_btn.disabled = True
+            # Désactive les boutons pendant que la fractale est en cours de génération, ce qui pourrait causer des problèmes de performance ou des erreurs.
+            
+            # Un nouveau calcul depuis le bouton principal repart de la vue initiale ; un zoom conserve la vue sélectionnée.
+            if getattr(event, "target", None) is not None and getattr(event.target, "id", None) == "btn-calcul":
+                reinitialiser_etat_zoom()
+            
+            p_bar.value = 0
+            # Réinitialise la barre de progression à 0 au début du calcul pour montrer le progrès du processus de génération de la fractale.
+    
+            c_real = float(document.querySelector("#c_real").value.replace(",", "."))
+            c_imag = float(document.querySelector("#c_imag").value.replace(",", "."))
+            raw_power_value = document.querySelector("#power").value
+            power = parse_power_value(raw_power_value)
+            max_iter = int(document.querySelector("#max_iter").value)
+            # Récupère les valeurs des paramètres de la fractale à partir des champs de saisie, en convertissant les valeurs en types appropriés (float (en nombre à virgule) pour les parties réelle et imaginaire de C et pour la valeur de k, int (en nombre entier) pour le nombre maximum d'itérations) pour pouvoir les utiliser dans les calculs de la fractale.
+            
+            c = complex(c_real, c_imag)
+            # Crée un nombre complexe à partir des parties réelle et imaginaire de C, en utilisant la fonction complex() de Python, et stocke ce nombre complexe dans la variable c pour être utilisé dans le calcul de la fractale.
+
+            color_mode = current_color_mode
+            bg_color = document.querySelector("#bg_color").value
+            fractal_color = document.querySelector("#fractal_color").value
+            midpoint_enabled = document.querySelector("#use_midpoint_color").checked
+            midpoint_value = document.querySelector("#midpoint_color").value
+            
+            img_data = ctx.createImageData(width, height)
+            # Crée un objet ImageData pour le canvas avec les dimensions spécifiées, ce qui permet de manipuler directement les pixels du canvas pour dessiner la fractale en fonction des calculs effectués dans les boucles suivantes.
+
+            total_calculs = 0
+            # Compte le nombre total d'itérations effectuées pendant le calcul de la fractale.
+
+            for x in range(width):
+            # Parcourt chaque pixel de la largeur du canvas.
+                
+                p_bar.value = int((x / width) * 100)
+                # Met à jour la barre de progression en fonction de la position actuelle dans la boucle, en calculant le pourcentage d'avancement basé sur la position x par rapport à la largeur totale du canvas.
+                
+                scale_x = view_scale / width
+                scale_y = view_scale / height
+                for y in range(height):
+                # Parcourt chaque pixel de la hauteur du canvas pour chaque position x, ce qui permet de calculer la fractale pour chaque pixel du canvas en fonction des coordonnées (x, y) et des paramètres entrés par l'utilisateur.
+                    
+                    # Convertit la position du pixel en coordonnées du plan complexe en tenant compte du zoom.
+                    zx = (x - width / 2) * scale_x + view_center_x
+                    zy = (height / 2 - y) * scale_y + view_center_y
+                    # Calcule les coordonnées zx et zy pour le point (x, y) sur le canvas, en les normalisant pour qu'ils soient centrés autour de (0, 0) et en les ajustant pour que la fractale soit correctement proportionnée sur le canvas. Le zoom agit en réduisant l'échelle de représentation du plan complexe et en déplaçant le centre selon le point cliqué.
+                    
+                    z = complex(zx, zy)
+                    # Crée un nombre complexe z à partir des coordonnées zx et zy calculées précédemment et stocke ce nombre complexe dans la variable z pour être utilisé dans les itérations de la fractale.
+                    
+                    n_iter = 0
+                    # Initialise le compteur d'itérations n_iter à 0, ce qui permettra de suivre le nombre d'itérations effectuées pour le point z avant qu'il ne diverge (avant que son module dépasse 2) ou atteigne le nombre maximum d'itérations spécifié par l'utilisateur.
+                    
+                    while abs(z) < 2 and n_iter < max_iter:
+                    # Tant que le module de z est inférieure à 2 (ce qui signifie que le point n'a pas encore divergé) et que le nombre d'itérations n'a pas atteint le maximum spécifié, continuez à itérer en appliquant la formule de la fractale 
+                        
+                        # Évite une valeur exactement nulle avant une puissance négative.
+                        if abs(z) < 1e-12:
+                            z = complex(1e-12, 1e-12)
+                        try:
+                            z = z**power + c
+                            # Applique la formule de la fractale pour calculer le nouveau point z en élevant le point z actuel à la puissance spécifiée par l'utilisateur (power) et en ajoutant le nombre complexe c. Cette opération est répétée dans la boucle while pour simuler les itérations de la fractale.
+                        # Remplace les résultats impossibles ou trop grands par une petite valeur calculable.
+                        except (ZeroDivisionError, ValueError, OverflowError):
+                            z = complex(1e-12, 1e-12) + c
+                        
+                        n_iter += 1
+                        total_calculs += 1
+                        # Incrémente le compteur d'itérations n_iter de 1 à chaque itération de la boucle while, ce qui permet de suivre combien d'itérations ont été effectuées pour le point z avant qu'il ne diverge ou atteigne le nombre maximum d'itérations.
+                    
+                    # Choisit une couleur selon le mode : dégradé continu ou deux couleurs.
+                    if color_mode == "gradient":
+                        # Le rapport entre itérations effectuées et maximum situe le pixel dans le dégradé.
+                        ratio = n_iter / max_iter if max_iter > 0 else 0.0
+                        color_hex = get_gradient_color(ratio, bg_color, fractal_color, midpoint_value, midpoint_enabled)
+                    else:
+                        threshold = int(0.8 * max_iter)
+                        color_hex = fractal_color if n_iter >= threshold else bg_color
+
+
+                    r, g, b = hex_to_rgb(color_hex)
+                    
+                    pix = (x + y * width) * 4
+                    # Calcule l'index du pixel dans le tableau de données de l'image (img_data.data) en fonction des coordonnées (x, y). Chaque pixel est représenté par 4 valeurs dans le tableau (rouge, vert, bleu, alpha), donc l'index est calculé en multipliant la position du pixel (x + y * width) par 4 pour accéder aux valeurs correspondantes dans le tableau.
+                    
+                    # Enregistre les trois couleurs et l'opacité complète du pixel.
+                    img_data.data[pix] = r
+                    img_data.data[pix+1] = g
+                    img_data.data[pix+2] = b
+                    img_data.data[pix+3] = 255
+                    # Définit les valeurs de couleur pour le pixel dans le tableau de données de l'image. La composante rouge, verte et bleue sont ensuite définies à partir des couleurs choisies par l'utilisateur selon le mode de coloration sélectionné.
+                
+                ctx.putImageData(img_data, 0, 0)
+                # Après avoir calculé les couleurs pour tous les pixels appartenant à la ligne y, la fonction putImageData est appelée pour dessiner l'image sur le canvas à partir des données de img_data. Cela permet d'afficher progressivement la fractale au fur et à mesure que les lignes sont calculées, offrant une expérience visuelle plus fluide pour l'utilisateur.
+                
+                # Rend la main au navigateur pour afficher cette mise à jour avant de poursuivre le calcul.
+                await asyncio.sleep(0) 
+                # Permet l'affichage progressif
+    
+            p_bar.value = 100
+            dernier_nombre_calculs = total_calculs
+            output.innerText = f"Calcul terminé ! — {dernier_nombre_calculs} calculs effectués"
+            btn.disabled = False
+            zoom_btn.disabled = False
+            reset_btn.disabled = False
+            # Une fois que le calcul de la fractale est terminé, la barre de progression est mise à jour pour indiquer 100%, un message "Calcul terminé !" est affiché à l'utilisateur, et les boutons concernés sont réactivés pour permettre à l'utilisateur de générer une nouvelle fractale ou d'appliquer un autre zoom.
+
+        def sauvegarder_image(event):
+        # Cette fonction sauvegarde l'image de la fractale générée dans une bibliothèque personnelle en stockant les paramètres utilisés pour générer la fractale ainsi que l'image elle-même (sous forme de data URL) dans le stockage local du navigateur. Elle met ensuite à jour l'affichage de la bibliothèque pour inclure la nouvelle fractale sauvegardée.
+            global dernier_nombre_calculs
+
+            img = document.querySelector("#lightbox-img")
+           
+            canvas = document.querySelector("#fractalCanvas")
+            # Création du dictionnaire d'infos
+            fractal_info = {
+                "c_real": document.querySelector("#c_real").value,
+                "c_imag": document.querySelector("#c_imag").value,
+                "power": document.querySelector("#power").value,
+                "max_iter": document.querySelector("#max_iter").value,
+                "color_mode": current_color_mode,
+                "bg_color": document.querySelector("#bg_color").value,
+                "fractal_color": document.querySelector("#fractal_color").value,
+                "use_midpoint_color": document.querySelector("#use_midpoint_color").checked,
+                "midpoint_color": document.querySelector("#midpoint_color").value,
+                "calculs": dernier_nombre_calculs,
+                "img_data_url": canvas.toDataURL("image/png")
+            }
+            # Récupère les paramètres de la fractale à partir des champs de saisie et convertit l'image du canvas en une data URL (une chaîne de caractères qui représente l'image encodée en base64) pour pouvoir la stocker dans le stockage local du navigateur.
+    
+            library = json.loads(window.localStorage.getItem("fractal_library") or "[]")
+            # Récupère la bibliothèque de fractales existante à partir du stockage local du navigateur. Si aucune bibliothèque n'existe encore, une liste vide est utilisée par défaut. La fonction json.loads est utilisée pour convertir la chaîne JSON stockée en un objet Python (une liste de dictionnaires).
+
+            library.append(fractal_info)
+            # Ajoute les informations de la nouvelle fractale (y compris les paramètres et l'image) à la bibliothèque existante.
+            
+            window.localStorage.setItem("fractal_library", json.dumps(library))
+            # Enregistre la bibliothèque mise à jour dans le stockage local du navigateur en convertissant la liste de dictionnaires en une chaîne JSON à l'aide de json.dumps, ce qui permet de conserver les données de la bibliothèque même après que l'utilisateur ait fermé ou rafraîchi la page.
+
+            document.querySelector("#output").innerText = f"Fractale ajoutée à la bibliothèque — {dernier_nombre_calculs} calculs"
+            charger_bibliotheque()
+            # Appelle la fonction charger_bibliotheque pour mettre à jour l'affichage de la bibliothèque de fractales sur la page, ce qui permettra à l'utilisateur de voir immédiatement la nouvelle fractale qu'il vient de sauvegarder.
+        
+
+        # Compose l'image sauvegardée et ses paramètres dans un PNG à télécharger.
+        def telecharger_image_bibliotheque(index):
+            # Récupère la fractale cliquée dans les données conservées par le navigateur.
+            library = json.loads(window.localStorage.getItem("fractal_library") or "[]")
+            if index < 0 or index >= len(library):
+                return
+            info = library[index]
+            if not info.get("img_data_url"):
+                return
+
+            # Prépare une image assez haute pour la légende et le dégradé éventuel.
+            canvas = document.createElement("canvas")
+            color_mode = info.get("color_mode", "uniform")
+            is_gradient = color_mode == "gradient"
+            canvas.width = 600
+            canvas.height = 830 if is_gradient else 790
+            ctx = canvas.getContext("2d")
+            ctx.fillStyle = "#1a1a1a"
+            ctx.fillRect(0, 0, canvas.width, canvas.height)
+            img = document.createElement("img")
+
+            # Ajoute les paramètres une fois l'image source chargée.
+            def on_img_loaded(event):
+                # Copie l'image déjà enregistrée, sans recalculer la fractale.
+                ctx.drawImage(img, 50, 20, 500, 500)
+                # Dessine le fond clair de la légende comme dans le lightbox.
+                ctx.fillStyle = "rgba(255, 255, 255, 0.95)"
+                ctx.fillRect(50, 520, 500, 290 if is_gradient else 250)
+                ctx.fillStyle, ctx.font = "#0f172a", "bold 16px sans-serif"
+                ctx.fillText(f"Fractale n°{index + 1}", 50, 550)
+
+                # Répartit les informations sauvegardées en deux colonnes.
+                parameters = [
+                    [f"C réel : {info.get('c_real', '')}", f"C imaginaire : {info.get('c_imag', '')}",
+                     f"k : {info.get('power', '')}", f"Itérations max : {info.get('max_iter', '')}"],
+                    [f"Mode : {color_mode}", f"Fond : {info.get('bg_color', '#ffffff')}",
+                     f"Fractale : {info.get('fractal_color', '#000000')}"]
+                ]
+                if is_gradient and info.get("use_midpoint_color", False):
+                    parameters[1].append(f"50% : {info.get('midpoint_color', '')}")
+                ctx.font = "14px sans-serif"
+                for column, lines in enumerate(parameters):
+                    for row, line in enumerate(lines):
+                        ctx.fillText(line, 50 + column * 262, 590 + row * 26)
+
+                if is_gradient:
+                    # Recrée la barre et les pourcentages du dégradé du lightbox.
+                    ctx.font = "bold 14px sans-serif"
+                    ctx.fillText("Dégradé :", 50, 704)
+                    midpoint_enabled = info.get("use_midpoint_color", False)
+                    midpoint_value = info.get("midpoint_color", "#00aaff") if midpoint_enabled else info.get("fractal_color", "#000000")
+                    for step in range(11):
+                        x = 50 + step * (500 / 11)
+                        ctx.fillStyle = get_gradient_color(
+                            step / 10,
+                            info.get("bg_color", "#ffffff"),
+                            info.get("fractal_color", "#000000"),
+                            midpoint_value,
+                            midpoint_enabled
+                        )
+                        ctx.fillRect(x, 714, 500 / 11, 18)
+                    ctx.strokeStyle = "#475569"
+                    ctx.strokeRect(50, 714, 500, 18)
+                    ctx.fillStyle, ctx.font, ctx.textAlign = "#334155", "11px sans-serif", "center"
+                    for step in range(11):
+                        ctx.fillText(f"{step * 10}%", 50 + (step + 0.5) * (500 / 11), 748)
+                    ctx.textAlign = "left"
+                    calculations_y = 780
+                else:
+                    calculations_y = 704
+                ctx.font = "14px sans-serif"
+                ctx.fillText(f"Calculs effectués : {info.get('calculs', 0)}", 50, calculations_y)
+
+                # Transforme le canvas en PNG et lance son téléchargement.
+                a = document.createElement("a")
+                a.href = canvas.toDataURL("image/png")
+                a.download = f"fractale_{index + 1}_{info.get('power', 'k')}.png"
+                a.style.display = "none"
+                document.body.appendChild(a)
+                a.click()
+                document.body.removeChild(a)
+
+            img.onload = create_proxy(on_img_loaded)
+            img.src = info["img_data_url"]
+
+        def ajouter_a_bibliotheque_visuelle(info, index):
+        # Cette fonction ajoute une carte visuelle pour une fractale dans la bibliothèque affichée sur la page. Elle crée un élément de carte contenant l'image de la fractale, les détails des paramètres utilisés pour générer la fractale, et un bouton pour supprimer la fractale de la bibliothèque. Chaque carte est ajoutée à un conteneur qui affiche toutes les fractales sauvegardées.
+            
+            container = document.querySelector("#library")
+            # Sélectionne le conteneur de la bibliothèque en utilisant son id "library" pour pouvoir y ajouter la nouvelle carte de fractale.
+    
+            card = document.createElement("div")
+            card.className = "fractal-card"
+            # Crée un nouvel élément <div> pour représenter la carte de la fractale, et lui attribue la classe "fractal-card" pour appliquer le style défini précédemment.
+    
+            img = document.createElement("img")
+            img.src = info["img_data_url"]
+            # Crée un élément <img> pour afficher l'image de la fractale, et définit sa source (src) à partir de l'URL de données stockée dans les informations de la fractale (info["img_data_url"]).
+    
+            img.onclick = create_proxy(lambda e: ouvrir_lightbox(index))
+            # Ajoute un gestionnaire d'événements pour le clic sur l'image, qui appelle la fonction ouvrir_lightbox avec l'index de la fractale dans la bibliothèque. Cela permet à l'utilisateur de cliquer sur l'image de la fractale pour l'afficher en grand dans le lightbox.
+
+            details = document.createElement("p")
+            c_imag_val = float(info['c_imag'])
+            sign = '+' if c_imag_val >= 0 else ''
+            details.innerText = f"k={info['power']}\nc={info['c_real']}{sign}{info['c_imag']}i\nCalculs: {info.get('calculs', 0)}"
+            # Crée un élément <p> pour afficher les détails des paramètres utilisés pour générer la fractale, en formatant une chaîne de caractères qui inclut la valeur de k, la partie réelle et imaginaire de C, avec le bon signe pour la partie imaginaire.
+
+            # Ce bouton télécharge un PNG avec l'image et ses paramètres.
+            btn_download = document.createElement("button")
+            btn_download.innerText = "Télécharger"
+            btn_download.onclick = create_proxy(lambda e: telecharger_image_bibliotheque(index))
+
+            btn_del = document.createElement("button")
+            btn_del.innerText = "Supprimer"
+            btn_del.onclick = create_proxy(lambda e: supprimer_image(index))
+            # Crée un bouton pour supprimer la fractale de la bibliothèque, définit son texte à "Supprimer", et ajoute un gestionnaire d'événements pour le clic sur ce bouton qui appelle la fonction supprimer_image avec l'index de la fractale. Cela permet à l'utilisateur de supprimer une fractale de sa bibliothèque en cliquant sur ce bouton.
+
+            # Regroupe les deux boutons sous les détails de chaque fractale.
+            actions = document.createElement("div")
+            actions.className = "card-actions"
+            actions.appendChild(btn_download)
+            actions.appendChild(btn_del)
+
+            card.appendChild(img)
+            card.appendChild(details)
+            card.appendChild(actions)
+            container.appendChild(card)
+            # Ajoute l'image, les détails et le bouton de suppression à la carte de la fractale, puis ajoute cette carte au conteneur de la bibliothèque pour qu'elle soit affichée sur la page.
+
+        def charger_bibliotheque():
+        # Cette fonction charge la bibliothèque de fractales à partir du stockage local du navigateur et affiche chaque fractale dans le conteneur de la bibliothèque sur la page. Elle efface d'abord le contenu actuel du conteneur, puis parcourt les fractales stockées et utilise la fonction ajouter_a_bibliotheque_visuelle pour créer une carte pour chaque fractale et l'ajouter à l'affichage.
+            
+            container = document.querySelector("#library")
+            container.innerHTML = "" 
+            library = json.loads(window.localStorage.getItem("fractal_library") or "[]")
+            for i, info in enumerate(library):
+                ajouter_a_bibliotheque_visuelle(info, i)
+            # Récupère la bibliothèque de fractales à partir du stockage local du navigateur, puis parcourt chaque fractale dans la bibliothèque et appelle la fonction ajouter_a_bibliotheque_visuelle pour créer une carte visuelle pour chaque fractale et l'ajouter au conteneur de la bibliothèque sur la page.
+        
+        # Masque la lentille de zoom affichée sur le lightbox.
+        def cacher_lentille_zoom():
+            lens = document.querySelector("#lightbox-zoom-lens")
+            if lens:
+                lens.style.display = "none"
+
+        def supprimer_image(index):
+        # Cette fonction supprime une fractale de la bibliothèque en fonction de son index. Elle récupère la bibliothèque actuelle à partir du stockage local, supprime l'élément à l'index spécifié, puis met à jour le stockage local avec la bibliothèque modifiée et recharge l'affichage de la bibliothèque pour refléter la suppression.
+            
+            library = json.loads(window.localStorage.getItem("fractal_library") or "[]")
+            library.pop(index)
+            window.localStorage.setItem("fractal_library", json.dumps(library))
+            charger_bibliotheque()
+            # Récupère la bibliothèque de fractales à partir du stockage local du navigateur, supprime la fractale à l'index spécifié en utilisant la méthode pop(), met à jour le stockage local avec la bibliothèque modifiée en convertissant la liste en une chaîne JSON, puis appelle la fonction charger_bibliotheque pour mettre à jour l'affichage de la bibliothèque sur la page.
+
+        
+        # Réinitialise le zoom, le déplacement et leurs contrôles visuels.
+        def reset_lightbox_zoom():
+            global current_scale, pan_x, pan_y
+            current_scale = 1.0 
+            pan_x = 0
+            pan_y = 0
+
+            wrapper = document.querySelector("#lightbox-image-wrapper")
+            img = document.querySelector("#lightbox-img")
+            lens = document.querySelector("#lightbox-zoom-lens")
+            btn = document.querySelector("#lightbox-zoom-reset")
+            
+
+            if wrapper:
+                wrapper.classList.remove("zoom-active")
+
+            if img:
+                img.style.transform = "scale(1) translate(0px, 0px)"
+
+            if lens:
+                lens.style.left = "0px"
+                lens.style.top = "0px"
+                lens.style.opacity = "0"
+
+            if btn:
+                btn.classList.remove("visible")
+
+        
+        current_scale = 1.0 
+
+        # Agrandit l'image autour du point cliqué dans le lightbox.
+        def activer_zoom_lightbox(event):
+            global current_scale, pan_x, pan_y, suppress_zoom_on_click
+
+            if is_panning:
+                return
+            # Ignore le clic qui suit un glissement de l'image.
+            if suppress_zoom_on_click:
+                suppress_zoom_on_click = False
+                return
+
+            wrapper = document.querySelector("#lightbox-image-wrapper")
+            img = document.querySelector("#lightbox-img")
+            lens = document.querySelector("#lightbox-zoom-lens")
+
+            rect = img.getBoundingClientRect()
+
+            click_x = event.clientX - rect.left
+            click_y = event.clientY - rect.top
+
+            # Exprime le clic en pourcentage pour garder le même point au centre du zoom.
+            rel_x = click_x / rect.width
+            rel_y = click_y / rect.height
+
+            img.style.setProperty("--zoom-origin-x", f"{rel_x * 100}%")
+            img.style.setProperty("--zoom-origin-y", f"{rel_y * 100}%")
+
+            img.style.transform = f"translate({pan_x}px, {pan_y}px) scale({current_scale})"
+
+            if lens:
+                lens.style.left = f"{click_x}px"
+                lens.style.top = f"{click_y}px"
+
+            wrapper.classList.add("lightbox-zoom-active")
+
+            btn = document.querySelector("#lightbox-zoom-reset")
+            if btn:
+                btn.classList.add("visible")
+
+            # Chaque clic augmente l'échelle de 50 %.
+            current_scale *= 1.5
+            img.style.transform = f"scale({current_scale}) translate({pan_x}px, {pan_y}px)"
+
+
+
+        # Affiche une fractale enregistrée en grand avec les paramètres associés.
+        def ouvrir_lightbox(index):
+        
+            img = document.querySelector("#lightbox-img")
+
+            global current_index
+            current_index = index
+            library = json.loads(window.localStorage.getItem("fractal_library") or "[]")
+            info = library[index]
+            reset_lightbox_zoom()
+            # Met à jour la variable globale current_index avec l'index de la fractale sélectionnée, récupère la bibliothèque de fractales à partir du stockage local du navigateur, et obtient les informations de la fractale sélectionnée en utilisant l'index pour accéder à l'élément correspondant dans la bibliothèque.
+    
+            document.querySelector("#lightbox").style.display = "flex"
+            document.querySelector("#lightbox-img").src = info["img_data_url"]
+            c_imag_val = float(info['c_imag'])
+            sign = '+' if c_imag_val >= 0 else ''
+           
+            # Prépare les segments colorés qui composent la barre du dégradé.
+            gradient_segments = ""
+            if info.get('color_mode', 'uniform') == 'gradient':
+                for step in range(11):
+                    ratio = step / 10
+                    color = get_gradient_color(ratio, info.get('bg_color', '#ffffff'), info.get('fractal_color', '#000000'), info.get('midpoint_color', '#00aaff') if info.get('use_midpoint_color', False) else info.get('fractal_color', '#000000'), info.get('use_midpoint_color', False))
+                    gradient_segments += f'<div class="lightbox-gradient-step" style="background: {color};"></div>'
+            # Construit la légende HTML affichée sous l'image agrandie.
+            caption_html = f"""
+            <div style="font-weight: bold; margin-bottom: 8px;">Fractale n°{index + 1}</div>
+            <div class=\"lightbox-caption-grid\">
+                <div>
+                    <p><strong>C réel :</strong> {info['c_real']}</p>
+                    <p><strong>C imaginaire :</strong> {info['c_imag']}</p>
+                    <p><strong>k :</strong> {info['power']}</p>
+                    <p><strong>Itérations max :</strong> {info['max_iter']}</p>
+                </div>
+                <div>
+                    <p><strong>Mode :</strong> {info.get('color_mode', 'uniform')}</p>
+                    <p><strong>Fond :</strong> {info.get('bg_color', '#ffffff')}</p>
+                    <p><strong>Fractale :</strong> {info.get('fractal_color', '#000000')}</p>
+                    {f"<p><strong>50% :</strong> {info.get('midpoint_color', '')}</p>" if info.get('color_mode', 'uniform') == 'gradient' and info.get('use_midpoint_color', False) else ''}
+                </div>
+            </div>
+            <div class=\"lightbox-gradient\" style=\"display: {'block' if info.get('color_mode', 'uniform') == 'gradient' else 'none'};\">
+                <strong>Dégradé :</strong>
+                <div class=\"lightbox-gradient-bar\">{gradient_segments}</div>
+                <div class=\"lightbox-gradient-labels\">
+                    <span>0%</span>
+                    <span>10%</span>
+                    <span>20%</span>
+                    <span>30%</span>
+                    <span>40%</span>
+                    <span>50%</span>
+                    <span>60%</span>
+                    <span>70%</span>
+                    <span>80%</span>
+                    <span>90%</span>
+                    <span>100%</span>
+                </div>
+            </div>
+            <p style=\"margin-top: 8px;\"><strong>Calculs effectués :</strong> {info.get('calculs', 0)}</p>
+            """
+            document.querySelector("#lightbox-caption").innerHTML = caption_html
+            # Affiche le lightbox en changeant son style display à "flex", met à jour la source de l'image du lightbox avec l'image de la fractale sélectionnée, et met à jour le contenu de la légende du lightbox avec des informations plus lisibles et structurées.
+
+        def image_suivante(event):
+        # Cette fonction affiche la fractale suivante dans le lightbox en fonction de l'index actuel. Elle vérifie si l'index actuel est inférieur à la longueur de la bibliothèque moins un (pour éviter de dépasser les limites de la liste), puis appelle la fonction ouvrir_lightbox avec l'index suivant pour afficher la fractale suivante.
+            
+            global current_index
+            library = json.loads(window.localStorage.getItem("fractal_library") or "[]")
+            if current_index < len(library) - 1:
+                ouvrir_lightbox(current_index + 1)
+            # Vérifie si l'index actuel est inférieur à la longueur de la bibliothèque moins un, ce qui signifie qu'il y a une fractale suivante à afficher. Si c'est le cas, la fonction ouvrir_lightbox est appelée avec l'index suivant (current_index + 1) pour afficher la fractale suivante dans le lightbox.
+
+        def image_precedente(event):
+        # Cette fonction affiche la fractale précédente dans le lightbox en fonction de l'index actuel. Elle vérifie si l'index actuel est supérieur à 0 (pour éviter de dépasser les limites de la liste), puis appelle la fonction ouvrir_lightbox avec l'index précédent pour afficher la fractale précédente.
+            
+            global current_index
+            if current_index > 0:
+                ouvrir_lightbox(current_index - 1)
+            # Vérifie si l'index actuel est supérieur à 0, ce qui signifie qu'il y a une fractale précédente à afficher. Si c'est le cas, la fonction ouvrir_lightbox est appelée avec l'index précédent (current_index - 1) pour afficher la fractale précédente dans le lightbox.
+
+        # Reporte les valeurs d'un préréglage dans les contrôles du formulaire.
+        def appliquer_preset(c_real_value, c_imag_value, k_value, max_iter_value, gradient_value, midpoint_value):
+            c_real_input = document.querySelector("#c_real")
+            c_imag_input = document.querySelector("#c_imag")
+            power_input = document.querySelector("#power")
+            power_slider = document.querySelector("#power_slider")
+            max_iter_input = document.querySelector("#max_iter")
+            if c_real_input is not None:
+                c_real_input.value = c_real_value
+            if c_imag_input is not None:
+                c_imag_input.value = c_imag_value
+            if max_iter_input is not None:
+                 max_iter_input.value = max_iter_value
+            # Les préréglages marqués « obligatoire » ou « conseillé » utilisent le dégradé.
+            if gradient_value.lower() in ["obligatoire", "conseillé"]:
+                set_color_mode("gradient")
+            else:
+                set_color_mode("uniform")
+
+            midpoint_toggle = document.querySelector("#use_midpoint_color")
+            midpoint_color_input = document.querySelector("#midpoint_color")
+
+            # Active ou désactive la couleur à 50 % selon le préréglage.
+            if midpoint_value == "on":
+                if midpoint_toggle is not None:
+                    midpoint_toggle.checked = True
+                if midpoint_color_input is not None:
+                    midpoint_color_input.value = "#00aaff" 
+            else:
+                if midpoint_toggle is not None:
+                    midpoint_toggle.checked = False
+            mettre_a_jour_palette_visuelle()
+
+            if power_input is not None and power_slider is not None:
+                text_value = str(k_value or "").strip()
+                special_values = ["pi", "π", "e", "phi", "φ", "sqrt2", "sqrt(2)", "√2", "sqrt3", "sqrt(3)", "√3", "kappa", "κ", "delta", "δ"]
+                # Les constantes et les valeurs hors curseur nécessitent le champ de saisie libre.
+                if text_value.lower() in special_values or text_value in ["π", "φ", "√2", "√3", "δ", "κ"]:
+                    power_input.value = text_value
+                    set_power_mode(True)
+                else:
+                    try:
+                        numeric_value = float(text_value)
+                    except ValueError:
+                        power_input.value = text_value
+                        set_power_mode(True)
+                    else:
+                        if 2.0 <= numeric_value <= 6.0:
+                            power_slider.value = str(numeric_value)
+                            power_input.value = str(numeric_value)
+                            set_power_mode(False)
+                        else:
+                            power_input.value = text_value
+                            set_power_mode(True)
+            mettre_a_jour_valeurs(None)
+
+        def mettre_a_jour_valeurs(event=None):
+        # Cette fonction met à jour les valeurs affichées à côté des champs de saisie pour refléter les paramètres actuels entrés par l'utilisateur. Elle est appelée chaque fois que l'utilisateur modifie l'un des champs de saisie, ce qui permet d'afficher en temps réel les valeurs actuelles de la partie réelle et imaginaire de C, la valeur de k, le nombre maximum d'itérations, et le diamètre de la sélection de zoom.
+            
+            document.querySelector("#val_c").innerText = document.querySelector("#c_real").value
+            document.querySelector("#val_c_imag").innerText = document.querySelector("#c_imag").value
+            power_input = document.querySelector("#power")
+            power_slider = document.querySelector("#power_slider")
+            if power_slider is not None and power_slider.style.display != "none":
+                document.querySelector("#val_power").innerText = power_slider.value
+            elif power_input is not None:
+                document.querySelector("#val_power").innerText = power_input.value
+            synchroniser_controles_power()
+            document.querySelector("#val_max_iter").innerText = document.querySelector("#max_iter").value
+            document.querySelector("#val_diameter").innerText = document.querySelector("#selection_diameter").value
+            document.querySelector("#output").innerText = ""
+            document.querySelector("#p-bar").value = 0
+            if selection_active:
+                dessiner_cercle_selection()
+            # Met à jour le texte des éléments <span> qui affichent les valeurs actuelles des paramètres en récupérant les valeurs des champs de saisie correspondants. Cela permet à l'utilisateur de voir en temps réel les valeurs qu'il a entrées pour la partie réelle et imaginaire de C, la valeur de k, le nombre maximum d'itérations, et le diamètre de la zone de zoom sélectionnée.
+
+        # Affiche le cercle de sélection à l'emplacement choisi sur le canvas.
+        def dessiner_cercle_selection():
+            circle = document.querySelector("#selection-circle")
+            if not selection_active:
+                circle.style.display = "none"
+                return
+            diameter = float(document.querySelector("#selection_diameter").value)
+            circle.style.width = f"{diameter}px"
+            circle.style.height = f"{diameter}px"
+            circle.style.left = f"{selection_center_x_display - diameter / 2}px"
+            circle.style.top = f"{selection_center_y_display - diameter / 2}px"
+            circle.style.display = "block"
+
+        # Convertit la sélection en nouvelle vue puis recalcule la fractale.
+        def appliquer_zoom(event):
+            global view_center_x, view_center_y, view_scale, selection_active
+            canvas = document.querySelector("#fractalCanvas")
+            rect = canvas.getBoundingClientRect()
+            diameter_display = float(document.querySelector("#selection_diameter").value)
+            if not selection_active:
+                document.querySelector("#output").innerText = "Cliquez sur le canvas pour sélectionner une zone de zoom avant d'appliquer le zoom."
+                return
+            # Convertit le diamètre affiché en pixels internes du canvas pour conserver la bonne échelle.
+            diameter_internal = diameter_display * (canvas.width / rect.width)
+            view_center_x = selection_center_x_complex
+            view_center_y = selection_center_y_complex
+            view_scale = 4.0 * diameter_internal / canvas.width
+            selection_active = False
+            document.querySelector("#selection-circle").style.display = "none"
+            asyncio.ensure_future(generer_fractale(event))
+
+        # Rétablit la vue initiale et relance le calcul de la fractale.
+        def reinitialiser_zoom(event):
+            reinitialiser_etat_zoom()
+            asyncio.ensure_future(generer_fractale(event))
+
+        # Convertit le clic sur le canvas en coordonnées de sélection du zoom.
+        def canvas_click(event):
+            global selection_center_x, selection_center_y, selection_center_x_display, selection_center_y_display, selection_center_x_complex, selection_center_y_complex, selection_active
+            canvas = document.querySelector("#fractalCanvas")
+            rect = canvas.getBoundingClientRect()
+            try:
+                raw_x = event.clientX
+                raw_y = event.clientY
+            except AttributeError:
+                raw_x = event.x
+                raw_y = event.y
+            # Convertit d'abord le clic en pixels du canvas, puis en coordonnées du plan complexe.
+            click_x_display = raw_x - rect.left
+            click_y_display = raw_y - rect.top
+            selection_center_x_display = click_x_display
+            selection_center_y_display = click_y_display
+            selection_center_x = click_x_display * (canvas.width / rect.width)
+            selection_center_y = click_y_display * (canvas.height / rect.height)
+            scale_x = view_scale / canvas.width
+            scale_y = view_scale / canvas.height
+            selection_center_x_complex = (selection_center_x - canvas.width / 2) * scale_x + view_center_x
+            selection_center_y_complex = (canvas.height / 2 - selection_center_y) * scale_y + view_center_y
+            selection_active = True
+            dessiner_cercle_selection()
+
+        # Adapte les fonctions Python pour qu'elles puissent être appelées par les événements du navigateur.
+        proxy_maj = create_proxy(mettre_a_jour_valeurs)
+        proxy_power_slider = create_proxy(appliquer_valeur_slider)
+        proxy_diameter = create_proxy(mettre_a_jour_valeurs)
+        proxy_apply_zoom = create_proxy(appliquer_zoom)
+        proxy_reset_zoom = create_proxy(reinitialiser_zoom)
+        proxy_canvas = create_proxy(canvas_click)
+        # Chaque proxy conserve la fonction Python associée à un contrôle de la page.
+
+        # Met à jour les valeurs affichées pendant la saisie des paramètres.
+        document.querySelector("#c_real").addEventListener("input", proxy_maj)
+        document.querySelector("#c_imag").addEventListener("input", proxy_maj)
+        document.querySelector("#power").addEventListener("input", proxy_maj)
+        document.querySelector("#power_slider").addEventListener("input", proxy_power_slider)
+        document.querySelector("#free-entry-toggle").addEventListener("click", create_proxy(activer_saisie_libre))
+        document.querySelector("#return-slider-button").addEventListener("click", create_proxy(retourner_au_curseur))
+        document.querySelector("#special-numbers-toggle").addEventListener("change", create_proxy(basculer_nombres_irrationnels))
+        # Insère dans k la constante choisie dans le panneau des nombres spéciaux.
+        for btn in document.querySelectorAll(".special-number-btn"):
+            value = btn.getAttribute("data-value")
+            btn.addEventListener("click", create_proxy( lambda event, value=value: (activer_saisie_libre(), inserer_valeur_special(value))))
+
+        # Relie chaque case aux paramètres du préréglage correspondant.
+        for checkbox in document.querySelectorAll(".preset-checkbox"):
+            c_real_value = checkbox.getAttribute("data-c-real")
+            c_imag_value = checkbox.getAttribute("data-c-imag")
+            k_value = checkbox.getAttribute("data-k")
+            max_iter_value = checkbox.getAttribute("data-max-iter")
+            gradient_value = checkbox.getAttribute("data-gradient")
+            midpoint_value = checkbox.getAttribute("data-midpoint")
+
+            # Applique le préréglage coché et décoche les autres cases.
+            def on_preset_change(event, c_real_value=c_real_value, c_imag_value=c_imag_value, k_value=k_value, max_iter_value=max_iter_value, gradient_value=gradient_value, midpoint_value=midpoint_value):
+                target = getattr(event, "target", None)
+                if target is None or not getattr(target, "checked", False):
+                    return
+                for other in document.querySelectorAll(".preset-checkbox"):
+                    if other is not target:
+                        other.checked = False
+                target.checked = True
+                appliquer_preset(c_real_value, c_imag_value, k_value, max_iter_value, gradient_value, midpoint_value)
+            checkbox.addEventListener("change", create_proxy(on_preset_change))
+        # Actualise l'affichage lors des changements d'itérations, de zoom ou de couleur.
+        document.querySelector("#max_iter").addEventListener("input", proxy_maj)
+        document.querySelector("#selection_diameter").addEventListener("input", proxy_diameter)
+        document.querySelector("#bg_color").addEventListener("input", create_proxy(mettre_a_jour_palette_visuelle))
+        document.querySelector("#fractal_color").addEventListener("input", create_proxy(mettre_a_jour_palette_visuelle))
+        document.querySelector("#use_midpoint_color").addEventListener("change", create_proxy(mettre_a_jour_palette_visuelle))
+        document.querySelector("#midpoint_color").addEventListener("input", create_proxy(mettre_a_jour_palette_visuelle))
+        for btn in document.querySelectorAll(".mode-choice"):
+            mode = btn.getAttribute("data-mode")
+            btn.addEventListener("click", create_proxy(lambda event, mode=mode: set_color_mode(mode)))
+        # Relie les boutons du zoom et le canvas à leurs actions respectives.
+        document.querySelector("#btn-apply-zoom").onclick = proxy_apply_zoom
+        document.querySelector("#btn-reset-selection").onclick = proxy_reset_zoom
+        document.querySelector("#fractalCanvas").addEventListener("click", proxy_canvas)
+        # Ajoute des gestionnaires d'événements pour les champs de saisie, la sélection de la zone de zoom, et le canvas. Chaque fois que l'utilisateur clique ou modifie un paramètre, la fonction correspondante est appelée.
+
+
+        document.querySelector("#next-btn").onclick = create_proxy(image_suivante)
+        document.querySelector("#prev-btn").onclick = create_proxy(image_precedente)
+        document.querySelector("#lightbox-image-wrapper").addEventListener("click", create_proxy(activer_zoom_lightbox))
+        document.querySelector("#lightbox-zoom-reset").onclick = create_proxy(lambda event: reset_lightbox_zoom())
+        # Ajoute des gestionnaires d'événements pour les boutons "Suivant" et "Précédent" dans le lightbox. Lorsque l'utilisateur clique sur le bouton "Suivant", la fonction image_suivante est appelée pour afficher la fractale suivante dans le lightbox. Lorsque l'utilisateur clique sur le bouton "Précédent", la fonction image_precedente est appelée pour afficher la fractale précédente dans le lightbox.
+
+
+        set_power_mode(False)
+        mettre_a_jour_palette_visuelle()
+        charger_bibliotheque()
+        # Appelle la fonction charger_bibliotheque au chargement de la page pour afficher les fractales déjà sauvegardées dans la bibliothèque, ce qui permet à l'utilisateur de voir immédiatement sa collection de fractales lorsqu'il accède au site.
+    
+    </script>
+
+
+    <div id="library" style="display: flex; flex-wrap: wrap; gap: 20px;"></div>
+    <!-- Un conteneur <div> pour afficher les cartes de fractales dans la bibliothèque. Le style utilise Flexbox pour organiser les cartes de manière flexible, avec un espacement de 20 pixels entre les cartes. Chaque carte de fractale sera ajoutée à ce conteneur par la fonction ajouter_a_bibliotheque_visuelle, ce qui permettra à l'utilisateur de voir toutes les fractales qu'il a sauvegardées dans sa bibliothèque. -->
+
 </body>
+
 </html>
